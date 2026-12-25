@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CropVerify — спутниковый антифрод-скоринг полей за 3 секунды</title>
+  <meta name="description" content="B2B Agro Anti-Fraud API: превентивный спутниковый скоринг залоговых полей и посевов по кадастровому номеру или GeoJSON. MVP v2, время отклика 0.7–3 сек." />
+  <meta name="theme-color" content="#0B1120" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1120'/%3E%3Cpath d='M16 4l10 4v8c0 6.2-4.1 10.7-10 12-5.9-1.3-10-5.8-10-12V8l10-4z' fill='%2310B981'/%3E%3Ccircle cx='16' cy='15' r='3.2' fill='%230B1120'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#0B1120",
+            card: "#111827",
+            line: "#1F2937",
+            accent: "#10B981",
+            amber: "#F59E0B",
+          },
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+          },
+          boxShadow: {
+            glow: "0 0 0 1px rgba(16,185,129,0.18), 0 24px 80px rgba(0,0,0,0.45)",
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background:
+        radial-gradient(1200px 500px at 80% -10%, rgba(16, 185, 129, 0.12), transparent 55%),
+        radial-gradient(900px 420px at 0% 20%, rgba(37, 99, 235, 0.10), transparent 50%),
+        #0B1120;
+    }
+    .grid-fade {
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.55), transparent 85%);
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+    .card-hover {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      border-color: rgba(16, 185, 129, 0.35);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+    .btn-primary {
+      transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.28);
+    }
+    .btn-ghost {
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .btn-ghost:hover {
+      transform: translateY(-1px);
+      border-color: rgba(148, 163, 184, 0.45);
+      background-color: rgba(17, 24, 39, 0.9);
+    }
+    .toast {
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast.show {
+      transform: none;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal, .card-hover, .btn-primary, .btn-ghost, .toast { transition: none; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-200 antialiased">
+  <div class="pointer-events-none fixed inset-0 grid-fade"></div>
+
+  <header class="sticky top-0 z-50 border-b border-white/5 bg-ink/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-2.5">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 ring-1 ring-accent/30">
+          <svg class="h-5 w-5 text-accent" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3l8 3.2v6.3c0 4.7-3.2 8.2-8 9.5-4.8-1.3-8-4.8-8-9.5V6.2L12 3z" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="12" cy="11.2" r="2.1" fill="currentColor"/>
+            <path d="M7.2 8.2c1.6-1.4 3.3-2 4.8-2s3.2.6 4.8 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M5.4 6.4C7.6 4.4 9.8 3.5 12 3.5s4.4.9 6.6 2.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+          </svg>
+        </span>
+        <span class="text-lg font-semibold tracking-tight text-white">CropVerify</span>
+      </a>
+
+      <nav class="hidden items-center gap-7 text-sm text-slate-300 lg:flex" aria-label="Основное меню">
+        <a href="#features" class="transition hover:text-white">Возможности</a>
+        <a href="#roadmap" class="transition hover:text-white">Дорожная карта (R&amp;D)</a>
+        <a href="#finance" class="transition hover:text-white">Финанализ 2027</a>
+        <a href="#pricing" class="transition hover:text-white">Тарифы</a>
+        <a href="#tech" class="transition hover:text-white">Технологии</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="#blind-test" class="btn-primary hidden rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-ink sm:inline-flex">Заказать слепой тест</a>
+        <button id="menu-btn" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-card text-slate-200 lg:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Открыть меню">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="hidden border-t border-white/5 bg-ink/95 px-4 py-4 lg:hidden">
+      <div class="flex flex-col gap-3 text-sm text-slate-300">
+        <a href="#features" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Возможности</a>
+        <a href="#roadmap" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Дорожная карта (R&amp;D)</a>
+        <a href="#finance" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Финанализ 2027</a>
+        <a href="#pricing" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Тарифы</a>
+        <a href="#tech" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Технологии</a>
+        <a href="#blind-test" class="btn-primary mt-1 rounded-xl bg-accent px-4 py-2.5 text-center font-semibold text-ink">Заказать слепой тест</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:px-8 lg:pb-24 lg:pt-16">
+      <div class="reveal max-w-4xl">
+        <div class="inline-flex max-w-full items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3 py-1.5 text-xs font-medium text-emerald-300 sm:text-sm">
+          <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
+          <span>B2B Agro Anti-Fraud API • Текущий статус: MVP v2 (время отклика 0.7–3 сек)</span>
+        </div>
+        <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+          Превентивный спутниковый скоринг залоговых полей и посевов за 3 секунды
+        </h1>
+        <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          Проверяем реальность посевов, скрытый водный стресс и историю вегетации по кадастровому номеру или GeoJSON до отгрузки СЗР, семян и выдачи целевых кредитов. Заменяем дорогой выезд агронома за 25&nbsp;000&nbsp;₽ на мгновенный API-вердикт.
+        </p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="#blind-test" class="btn-primary inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-ink sm:text-base">Проверить 10 полей бесплатно (Слепой тест)</a>
+          <button type="button" id="open-report" class="btn-ghost inline-flex items-center justify-center rounded-xl border border-white/10 bg-card px-5 py-3 text-sm font-semibold text-white sm:text-base">Смотреть пример отчёта</button>
+        </div>
+        <dl class="mt-8 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="min-w-0 rounded-xl border border-white/5 bg-card/70 px-3 py-3">
+            <dt class="text-[11px] uppercase tracking-wide text-slate-400">Отклик API</dt>
+            <dd class="mt-1 truncate font-mono text-sm font-semibold text-white">0.7–3 сек</dd>
+          </div>
+          <div class="min-w-0 rounded-xl border border-white/5 bg-card/70 px-3 py-3">
+            <dt class="text-[11px] uppercase tracking-wide text-slate-400">Вход</dt>
+            <dd class="mt-1 truncate font-mono text-sm font-semibold text-white">кадастр/GeoJSON</dd>
+          </div>
+          <div class="min-w-0 rounded-xl border border-white/5 bg-card/70 px-3 py-3">
+            <dt class="text-[11px] uppercase tracking-wide text-slate-400">Статус</dt>
+            <dd class="mt-1 truncate font-mono text-sm font-semibold text-accent">MVP v2</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="reveal relative mt-12" id="report">
+        <button type="button" id="open-report-shot" class="block w-full overflow-hidden rounded-2xl border border-white/10 bg-card text-left shadow-glow transition hover:border-accent/30">
+          <div class="flex items-center gap-2 border-b border-white/5 bg-[#0f172a] px-4 py-3">
+            <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-300/80"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
+            <span class="ml-2 truncate rounded-md bg-white/5 px-2 py-1 font-mono text-[11px] text-slate-400">app.cropverify.ru / scoring</span>
+          </div>
+          <img src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и вердикт RED 100/100" class="block w-full bg-[#0e1117]" />
+        </button>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <span class="rounded-lg border border-rose-400/30 bg-rose-500/15 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-rose-300 shadow-lg backdrop-blur">STATUS: RED — 100/100</span>
+          <span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-amber-200 shadow-lg backdrop-blur">Пик NDVI: 0.32</span>
+          <span class="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur">Время API: 1.8 сек</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
+      <div class="reveal max-w-3xl">
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Риски кредитора</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Какие риски кредитора мы закрываем</h2>
+        <p class="mt-4 text-slate-300">Честный статус по каждому контуру: что уже работает в MVP v2 и что появится в релизе 2027 в рамках грантового R&amp;D.</p>
+      </div>
+      <div class="mt-10 grid gap-5 md:grid-cols-2">
+        <article class="card-hover reveal rounded-2xl border border-white/8 bg-card p-6">
+          <span class="inline-flex rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">Работает в MVP</span>
+          <h3 class="mt-4 text-xl font-semibold text-white">Фрод с пустырями и заброшенными землями</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">Проверка сезонного пика вегетации за 140 дней и оценка доли открытого грунта внутри контура (с внутренним буфером 18&nbsp;м от лесополос).</p>
+        </article>
+        <article class="card-hover reveal rounded-2xl border border-white/8 bg-card p-6">
+          <span class="inline-flex rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">Работает в MVP</span>
+          <h3 class="mt-4 text-xl font-semibold text-white">Подмена культур в документах</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">Сверка фактической фенологии поля с заявленной культурой (отличаем озимую пшеницу в фазе уборки от пропашных культур в июле).</p>
+        </article>
+        <article class="card-hover reveal rounded-2xl border border-white/8 bg-card p-6">
+          <span class="inline-flex rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">Работает в MVP</span>
+          <h3 class="mt-4 text-xl font-semibold text-white">Скрытая засуха и гибель всходов</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">Индекс влажности листа <span class="font-mono text-emerald-300">NDMI</span> + локальный бенчмаркинг с соседними хозяйствами в радиусе 1,5&nbsp;км и агрометеоданными (60 дней) + протокол Fail-Safe при облачности.</p>
+        </article>
+        <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
+          <span class="inline-flex rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-400/30">В разработке • Релиз 2027</span>
+          <h3 class="mt-4 text-xl font-semibold text-white">Защита от двойных залогов (PostGIS)</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">Обезличенная кросс-проверка геометрии участков (<span class="font-mono text-amber-200">ST_Intersects</span>) между участниками сети, чтобы заёмщик не мог заложить один урожай двум кредиторам сразу.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="roadmap" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
+      <div class="reveal max-w-3xl">
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Алгоритм и R&amp;D</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Как работает алгоритм и дорожная карта разработки (R&amp;D)</h2>
+        <p class="mt-4 text-slate-300">Текущее ядро уже доступно для пилотов. Модули 2027 года создаются в рамках грантового контура и подключаются к тарифам по мере релиза.</p>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-2">
+        <div class="reveal rounded-2xl border border-accent/20 bg-card p-6 sm:p-8">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-xl font-semibold text-white">Текущее ядро</h3>
+            <span class="rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">MVP v2 — доступно для пилотов сейчас</span>
+          </div>
+          <ol class="mt-6 space-y-4">
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">01</span>
+              <p class="text-slate-300">Оконное чтение COG Sentinel-2 (<span class="font-mono text-emerald-200">HTTP Range</span>) без скачивания полного GeoTIFF.</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">02</span>
+              <p class="text-slate-300">Маска облаков <span class="font-mono text-emerald-200">SCL</span> и отбор наименее облачных сцен в сезонном окне.</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">03</span>
+              <p class="text-slate-300">Расчёт индексов <span class="font-mono text-emerald-200">NDVI</span>, <span class="font-mono text-emerald-200">NDMI</span>, <span class="font-mono text-emerald-200">SAVI</span> внутри контура с буфером от лесополос.</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">04</span>
+              <p class="text-slate-300">Локальный бенчмарк (1,5&nbsp;км) и агрометео <span class="font-mono text-emerald-200">Open-Meteo</span> за 60 дней.</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="reveal rounded-2xl border border-amber-400/20 bg-card p-6 sm:p-8">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-xl font-semibold text-white">Модули в разработке</h3>
+            <span class="rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-400/30">Релиз 2027 в рамках гранта ФСИ</span>
+          </div>
+          <ol class="mt-6 space-y-5">
+            <li class="rounded-xl border border-white/5 bg-ink/40 p-4">
+              <p class="font-semibold text-white">1. Всепогодный радарный контур Sentinel-1 (SAR)</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-300">Оценка структуры посевов и влажности почвы сквозь сплошную облачность.</p>
+            </li>
+            <li class="rounded-xl border border-white/5 bg-ink/40 p-4">
+              <p class="font-semibold text-white">2. ML-модель скоринга (CatBoost + SHAP)</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-300">Расчёт вероятности кредитного дефолта, обученный на исторической выборке арбитражных споров.</p>
+            </li>
+            <li class="rounded-xl border border-white/5 bg-ink/40 p-4">
+              <p class="font-semibold text-white">3. База двойных залогов (PostGIS) и триггерный автомониторинг посевов</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-300">Кросс-проверка геометрии участков и Telegram-алерты каждые 14 дней.</p>
+            </li>
+            <li class="rounded-xl border border-white/5 bg-ink/40 p-4">
+              <p class="font-semibold text-white">4. Полный финансовый анализ контрагента</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-300">Спутниковая оценка выручки с урожая, нормативная себестоимость, сверка с реестрами по ИНН и расчёт безопасного кредитного лимита. План релиза 2027.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="finance" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
+      <div class="reveal max-w-3xl">
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-amber-300">План R&amp;D · Релиз 2027</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Как будет работать финансовый анализ контрагента</h2>
+        <p class="mt-4 text-slate-300">Это план модуля на 2027 год в рамках грантового контура. В текущем MVP v2 финансовый анализ не считается: пилоты получают спутниковый вердикт по полю. После релиза модуль войдёт в тариф «Премиум».</p>
+        <span class="mt-4 inline-flex rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-400/30">В разработке • Релиз 2027</span>
+      </div>
+
+      <div class="mt-10 grid gap-5 lg:grid-cols-2">
+        <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
+          <p class="font-mono text-xs font-semibold text-amber-200">Шаг 1 · 2027</p>
+          <h3 class="mt-3 text-xl font-semibold text-white">Расчёт реальной выручки с урожая по спутнику</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">Система распознает культуры на всех участках заёмщика и оценит состояние биомассы по <span class="font-mono text-amber-100">NDVI / NDMI</span>. Ожидаемая выручка считается по формуле:</p>
+          <p class="mt-3 rounded-xl border border-white/5 bg-ink/50 px-3 py-3 font-mono text-xs leading-relaxed text-amber-100 sm:text-sm">Σ (Площадьᵢ × Прогноз урожайностиᵢ × Рыночная ценаᵢ)</p>
+          <p class="mt-3 text-sm leading-relaxed text-slate-400">Так кредитор увидит объективный потенциал урожая, даже если фермер занижает обороты в официальной отчётности.</p>
+        </article>
+
+        <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
+          <p class="font-mono text-xs font-semibold text-amber-200">Шаг 2 · 2027</p>
+          <h3 class="mt-3 text-xl font-semibold text-white">Нормативная себестоимость и маржа хозяйства</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">По региональным технологическим картам Минсельхоза из выручки будут вычитаться обязательные прямые затраты на 1 гектар: семена, удобрения, СЗР, ГСМ, амортизация.</p>
+          <p class="mt-3 text-sm leading-relaxed text-slate-400">На выходе — расчётная полевая маржа: сколько живых денег может остаться у хозяйства после сбора урожая.</p>
+        </article>
+
+        <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
+          <p class="font-mono text-xs font-semibold text-amber-200">Шаг 3 · 2027</p>
+          <h3 class="mt-3 text-xl font-semibold text-white">Сверка с отчётностью и долговой нагрузкой</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">По ИНН через API-шлюзы ГИР БО ФНС, ФССП, Федресурс, КАД Арбитр и реестр залогов ФНП модуль подтянет официальную выручку и прибыль, налоговые долги, блокировки счетов, исполнительные производства, иски поставщиков СЗР и лизинговых компаний, а также уже зарегистрированные залоги на технику и будущий урожай.</p>
+        </article>
+
+        <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
+          <p class="font-mono text-xs font-semibold text-amber-200">Шаг 4 · 2027</p>
+          <h3 class="mt-3 text-xl font-semibold text-white">Безопасный кредитный лимит (Safe Credit Limit)</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">Модель CatBoost сведёт физический потенциал поля и финансовые обязательства в рекомендацию для кредитора.</p>
+          <ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-300">
+            <li>Если бухгалтерия слабая, спутник подтверждает высокую маржу с поля и судов нет — система сможет рекомендовать товарный кредит.</li>
+            <li>Если запрошенный кредит вместе с текущими долгами в арбитраже превышает расчётную маржу с поля — система поставит красный флаг и рассчитает безопасный порог отгрузки.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="tech" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
+      <div class="reveal max-w-3xl">
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Стек</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Технологии</h2>
+        <p class="mt-4 text-slate-300">Контур, на котором уже считается вердикт MVP v2, и источники данных, которые кредитор может проверить в отчёте.</p>
+      </div>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
+          <p class="font-mono text-xs text-accent">DATA</p>
+          <h3 class="mt-2 font-semibold text-white">Sentinel-2 COG</h3>
+          <p class="mt-2 text-sm text-slate-300">Оконное чтение по HTTP Range, маска SCL, RGB и индексы по контуру поля.</p>
+        </div>
+        <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
+          <p class="font-mono text-xs text-accent">INDEX</p>
+          <h3 class="mt-2 font-semibold text-white">NDVI · NDMI · SAVI</h3>
+          <p class="mt-2 text-sm text-slate-300">Вегетация, влажность листа и почвенно-скорректированный индекс без шума открытого грунта.</p>
+        </div>
+        <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
+          <p class="font-mono text-xs text-accent">GEO</p>
+          <h3 class="mt-2 font-semibold text-white">Кадастр / GeoJSON</h3>
+          <p class="mt-2 text-sm text-slate-300">Вход по кадастровому номеру или загруженному контуру, внутренний буфер 18&nbsp;м.</p>
+        </div>
+        <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
+          <p class="font-mono text-xs text-accent">METEO</p>
+          <h3 class="mt-2 font-semibold text-white">Open-Meteo</h3>
+          <p class="mt-2 text-sm text-slate-300">Осадки и активные температуры за 60 дней плюс локальный бенчмарк соседних хозяйств.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
+      <div class="reveal max-w-3xl">
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Коммерция</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Тарифы (квартальная подписка на 3 месяца под ваш сезон)</h2>
+        <p class="mt-4 text-slate-300">Пилотная сетка сезона 2026–2027 под цикл отгрузки и кредитования. Модули релиза 2027 отмечены отдельно и подключаются по мере запуска.</p>
+      </div>
+
+      <div class="mt-10 grid gap-5 lg:grid-cols-4">
+        <article class="card-hover reveal flex flex-col rounded-2xl border border-white/8 bg-card p-6">
+          <p class="text-sm font-medium text-slate-400">Старт</p>
+          <h3 class="mt-1 text-lg font-semibold text-white">Пилот — доступно сейчас</h3>
+          <p class="mt-5 font-mono text-3xl font-semibold text-white">55&nbsp;000&nbsp;₽</p>
+          <p class="mt-1 text-sm text-slate-400">за 3 месяца · ~18&nbsp;300&nbsp;₽/мес</p>
+          <p class="mt-4 text-sm text-emerald-300">до 15 заёмщиков (ИНН)</p>
+          <ul class="mt-5 flex-1 space-y-2 text-sm text-slate-300">
+            <li>Экспресс-скоринг перед отгрузкой</li>
+            <li>ИНН + спутник Sentinel-2 + метео</li>
+            <li>Пик вегетации за 140 дней</li>
+          </ul>
+          <a href="#blind-test" class="btn-ghost mt-6 inline-flex justify-center rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-white">Запросить пилот</a>
+        </article>
+
+        <article class="card-hover reveal relative flex flex-col rounded-2xl border border-accent/40 bg-card p-6 shadow-glow">
+          <span class="absolute -top-3 left-6 rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-ink">Популярный</span>
+          <p class="text-sm font-medium text-emerald-300">Бизнес</p>
+          <h3 class="mt-1 text-lg font-semibold text-white">Флагман</h3>
+          <p class="mt-5 font-mono text-3xl font-semibold text-white">140&nbsp;000&nbsp;₽</p>
+          <p class="mt-1 text-sm text-slate-400">за 3 месяца · ~46&nbsp;700&nbsp;₽/мес</p>
+          <p class="mt-4 text-sm text-emerald-300">до 50 заёмщиков (ИНН)</p>
+          <ul class="mt-5 flex-1 space-y-2 text-sm text-slate-300">
+            <li>Всё из «Старта»</li>
+            <li>Ретро-аудит полей за 5 лет</li>
+            <li>База двойных залогов PostGIS <span class="text-amber-200">(по мере запуска модуля в 2027&nbsp;г.)</span></li>
+          </ul>
+          <a href="#blind-test" class="btn-primary mt-6 inline-flex justify-center rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-ink">Выбрать Бизнес</a>
+        </article>
+
+        <article class="card-hover reveal flex flex-col rounded-2xl border border-white/8 bg-card p-6">
+          <p class="text-sm font-medium text-slate-400">Премиум</p>
+          <h3 class="mt-1 text-lg font-semibold text-white">Контроль портфеля</h3>
+          <p class="mt-5 font-mono text-3xl font-semibold text-white">280&nbsp;000&nbsp;₽</p>
+          <p class="mt-1 text-sm text-slate-400">за 3 месяца · ~93&nbsp;300&nbsp;₽/мес</p>
+          <p class="mt-4 text-sm text-emerald-300">до 150 заёмщиков (ИНН)</p>
+          <ul class="mt-5 flex-1 space-y-2 text-sm text-slate-300">
+            <li>Всё из «Бизнеса»</li>
+            <li>Полный финансовый анализ контрагента <span class="text-amber-200">(план релиза 2027&nbsp;г.)</span></li>
+            <li>Всепогодный радар Sentinel-1 <span class="text-amber-200">(модуль в разработке, релиз 2027&nbsp;г.)</span></li>
+            <li>Автомониторинг и Telegram-алерты <span class="text-amber-200">(модуль в разработке, релиз 2027&nbsp;г.)</span></li>
+          </ul>
+          <a href="#blind-test" class="btn-ghost mt-6 inline-flex justify-center rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-white">Обсудить Премиум</a>
+        </article>
+
+        <article class="card-hover reveal flex flex-col rounded-2xl border border-white/8 bg-card p-6">
+          <p class="text-sm font-medium text-slate-400">Enterprise / API</p>
+          <h3 class="mt-1 text-lg font-semibold text-white">Годовой контракт</h3>
+          <p class="mt-5 font-mono text-3xl font-semibold text-white">от 850&nbsp;000&nbsp;₽</p>
+          <p class="mt-1 text-sm text-slate-400">/ год</p>
+          <p class="mt-4 text-sm text-emerald-300">от 300+ ИНН</p>
+          <ul class="mt-5 flex-1 space-y-2 text-sm text-slate-300">
+            <li>Прямая интеграция REST API</li>
+            <li>1С / CRM / банковский конвейер</li>
+            <li>Кастомные модели риска</li>
+          </ul>
+          <a href="#blind-test" class="btn-ghost mt-6 inline-flex justify-center rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-white">Запросить КП</a>
+        </article>
+      </div>
+      <div class="reveal mt-6 rounded-2xl border border-white/8 bg-card px-5 py-4">
+        <p class="text-sm font-semibold text-white">Фиксация пилотной цены</p>
+        <p class="mt-2 text-sm leading-relaxed text-slate-300">
+          Цены на этой странице действуют для пилотных подключений сезона 2026–2027. Для клиентов, заключивших договор до релиза модулей 2027 года, стоимость пакета фиксируется на 12 месяцев. После запуска финансового анализа, базы двойных залогов и радарного контура коммерческая сетка будет пересмотрена.
+        </p>
+      </div>
+      <p class="reveal mt-4 text-sm leading-relaxed text-slate-400">
+        1 слот включает проверку 1 ИНН с земельным банком до 5&nbsp;000&nbsp;га. При продлении подписки на следующий квартал подряд — бонус +5 бесплатных ИНН к пакету. Предотвращение всего 1 невозврата окупает подписку в 15–25 раз.
+      </p>
+    </section>
+
+    <section id="blind-test" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
+      <div class="reveal overflow-hidden rounded-3xl border border-white/8 bg-card">
+        <div class="grid lg:grid-cols-[1.05fr_0.95fr]">
+          <div class="border-b border-white/5 p-6 sm:p-10 lg:border-b-0 lg:border-r">
+            <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Пилот без обязательств</p>
+            <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Бесплатный слепой тест на текущем прототипе</h2>
+            <p class="mt-4 leading-relaxed text-slate-300">
+              Пришлите кадастровые номера или GeoJSON 10 обезличенных полей ваших прошлых заёмщиков (без ИНН и названий) — за 1 рабочий день мы прогоним их через рабочий прототип MVP v2 и покажем, какие риски система выявила бы до сделки.
+            </p>
+            <div class="mt-8 space-y-3 text-sm">
+              <a href="https://t.me/rleonid8585" class="flex items-center gap-3 rounded-xl border border-white/8 bg-ink/50 px-4 py-3 text-slate-200 transition hover:border-accent/30 hover:text-white" target="_blank" rel="noopener noreferrer">
+                <span class="font-semibold text-accent">Telegram</span>
+                <span>@rleonid8585</span>
+              </a>
+              <a href="mailto:info@cropverify.ru" class="flex items-center gap-3 rounded-xl border border-white/8 bg-ink/50 px-4 py-3 text-slate-200 transition hover:border-accent/30 hover:text-white">
+                <span class="font-semibold text-accent">Почта</span>
+                <span>info@cropverify.ru</span>
+              </a>
+            </div>
+          </div>
+
+          <form id="lead-form" class="p-6 sm:p-10" novalidate>
+            <div class="grid gap-4">
+              <label class="block text-sm">
+                <span class="mb-1.5 block text-slate-300">Имя</span>
+                <input name="name" required autocomplete="name" class="w-full rounded-xl border border-white/10 bg-ink px-3.5 py-3 text-white outline-none ring-accent/40 transition focus:ring-2" placeholder="Иван Петров" />
+              </label>
+              <label class="block text-sm">
+                <span class="mb-1.5 block text-slate-300">Компания</span>
+                <input name="company" required autocomplete="organization" class="w-full rounded-xl border border-white/10 bg-ink px-3.5 py-3 text-white outline-none ring-accent/40 transition focus:ring-2" placeholder="ООО «Агроснаб»" />
+              </label>
+              <label class="block text-sm">
+                <span class="mb-1.5 block text-slate-300">Telegram / Телефон</span>
+                <input name="contact" required autocomplete="tel" class="w-full rounded-xl border border-white/10 bg-ink px-3.5 py-3 text-white outline-none ring-accent/40 transition focus:ring-2" placeholder="@username или +7" />
+              </label>
+              <label class="block text-sm">
+                <span class="mb-1.5 block text-slate-300">Email</span>
+                <input name="email" type="email" required autocomplete="email" class="w-full rounded-xl border border-white/10 bg-ink px-3.5 py-3 text-white outline-none ring-accent/40 transition focus:ring-2" placeholder="risk@company.ru" />
+              </label>
+              <button type="submit" class="btn-primary mt-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-ink">Запросить бесплатный тест</button>
+              <p id="form-error" class="hidden text-sm text-rose-300">Заполните все поля корректным email.</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/5 bg-[#080d18]">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <p class="text-lg font-semibold text-white">CropVerify</p>
+          <p class="mt-2 text-sm text-slate-400">© 2026–2027 CropVerify. Все права защищены.</p>
+          <a href="mailto:info@cropverify.ru" class="mt-2 inline-block text-sm text-emerald-300 hover:text-emerald-200">info@cropverify.ru</a>
+        </div>
+        <p class="max-w-2xl rounded-2xl border border-white/8 bg-card px-4 py-4 text-sm leading-relaxed text-slate-300">
+          Проект реализуется при участии команды РГАУ-МСХА им. К.А. Тимирязева и поддержке Фонда содействия инновациям (программа «Студенческий стартап»).
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="report-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-card shadow-glow">
+      <div class="flex items-center justify-between border-b border-white/5 px-4 py-3">
+        <h2 id="report-modal-title" class="text-sm font-semibold text-white">Пример отчёта CropVerify · MVP v2</h2>
+        <button type="button" id="close-report" class="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/5 hover:text-white" aria-label="Закрыть">✕</button>
+      </div>
+      <img src="landing.png" alt="Пример отчёта CropVerify со статусом RED" class="max-h-[78vh] w-full object-contain bg-[#0e1117]" />
+    </div>
+  </div>
+
+  <div id="toast" class="toast fixed bottom-5 right-5 z-[70] w-[min(92vw,380px)] rounded-2xl border border-accent/30 bg-card p-4 shadow-glow" role="status" aria-live="polite">
+    <p class="font-semibold text-white">Заявка принята</p>
+    <p class="mt-1 text-sm text-slate-300">Мы свяжемся в течение рабочего дня. Можно сразу написать в Telegram или на почту.</p>
+    <div class="mt-3 flex flex-wrap gap-2 text-sm">
+      <a href="https://t.me/rleonid8585" class="rounded-lg bg-accent px-3 py-1.5 font-semibold text-ink" target="_blank" rel="noopener noreferrer">Telegram @rleonid8585</a>
+      <a href="mailto:info@cropverify.ru" class="rounded-lg border border-white/10 px-3 py-1.5 text-slate-200">info@cropverify.ru</a>
+    </div>
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById("menu-btn");
+    const mobileMenu = document.getElementById("mobile-menu");
+    const reportModal = document.getElementById("report-modal");
+    const toast = document.getElementById("toast");
+    const form = document.getElementById("lead-form");
+    const formError = document.getElementById("form-error");
+
+    menuBtn.addEventListener("click", () => {
+      const open = mobileMenu.classList.toggle("hidden") === false;
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+
+    mobileMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        mobileMenu.classList.add("hidden");
+        menuBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    const openReport = () => {
+      reportModal.classList.remove("hidden");
+      reportModal.classList.add("flex");
+    };
+    const closeReport = () => {
+      reportModal.classList.add("hidden");
+      reportModal.classList.remove("flex");
+    };
+    document.getElementById("open-report").addEventListener("click", openReport);
+    document.getElementById("open-report-shot").addEventListener("click", openReport);
+    document.getElementById("close-report").addEventListener("click", closeReport);
+    reportModal.addEventListener("click", (event) => {
+      if (event.target === reportModal) closeReport();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeReport();
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const email = String(data.get("email") || "").trim();
+      const valid = ["name", "company", "contact", "email"].every((key) => String(data.get(key) || "").trim())
+        && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      formError.classList.toggle("hidden", valid);
+      if (!valid) return;
+
+      const subject = encodeURIComponent("Слепой тест CropVerify");
+      const body = encodeURIComponent(
+        `Имя: ${data.get("name")}\nКомпания: ${data.get("company")}\nКонтакт: ${data.get("contact")}\nEmail: ${email}`
+      );
+      toast.classList.add("show");
+      form.reset();
+      window.setTimeout(() => toast.classList.remove("show"), 8000);
+      const mailLink = toast.querySelector('a[href^="mailto:"]');
+      if (mailLink) mailLink.href = `mailto:info@cropverify.ru?subject=${subject}&body=${body}`;
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("is-visible");
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
