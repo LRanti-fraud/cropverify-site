@@ -471,6 +471,10 @@
                 <span class="mb-1.5 block text-slate-300">Email</span>
                 <input name="email" type="email" required autocomplete="email" class="w-full rounded-xl border border-white/10 bg-ink px-3.5 py-3 text-white outline-none ring-accent/40 transition focus:ring-2" placeholder="risk@company.ru" />
               </label>
+              <label class="block text-sm">
+                <span class="mb-1.5 block text-slate-300">Кадастровые номера для теста (необязательно)</span>
+                <textarea name="cadastral_numbers" rows="4" class="w-full resize-y rounded-xl border border-white/10 bg-ink px-3.5 py-3 text-white outline-none ring-accent/40 transition focus:ring-2" placeholder="Например: 23:07:0101000:145, 23:07:0101000:148 (или прикрепите GeoJSON/KML позже в ответном письме / Telegram)"></textarea>
+              </label>
               <button type="submit" class="btn-primary mt-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-ink">Запросить бесплатный тест</button>
               <p id="form-error" class="hidden text-sm text-rose-300">Заполните все поля корректным email.</p>
             </div>
@@ -559,6 +563,7 @@
       const company = String(data.get("company") || "").trim();
       const contact = String(data.get("contact") || "").trim();
       const email = String(data.get("email") || "").trim();
+      const cadastralNumbers = String(data.get("cadastral_numbers") || "").trim();
       const valid = [name, company, contact, email].every(Boolean)
         && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       formError.textContent = "Заполните все поля корректным email.";
@@ -582,6 +587,7 @@
             company,
             contact,
             email,
+            cadastral_numbers: cadastralNumbers,
           }),
         });
 
