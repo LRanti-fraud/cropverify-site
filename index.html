@@ -35,6 +35,7 @@
   </script>
   <style>
     :root { color-scheme: dark; }
+    select option { background-color: #111827; color: #e2e8f0; }
     body {
       background:
         radial-gradient(1200px 500px at 80% -10%, rgba(16, 185, 129, 0.12), transparent 55%),
@@ -473,8 +474,28 @@
               </label>
               <label class="block text-sm">
                 <span class="mb-1.5 block text-slate-300">Кадастровые номера для теста (необязательно)</span>
-                <textarea name="cadastral_numbers" rows="4" class="w-full resize-y rounded-xl border border-white/10 bg-ink px-3.5 py-3 text-white outline-none ring-accent/40 transition focus:ring-2" placeholder="Например: 23:07:0101000:145, 23:07:0101000:148 (или прикрепите GeoJSON/KML позже в ответном письме / Telegram)"></textarea>
+                <textarea name="cadastral_numbers" rows="4" class="w-full resize-y rounded-xl border border-white/10 bg-ink px-3.5 py-3 text-white outline-none ring-accent/40 transition focus:ring-2" placeholder="Например: 23:07:0101000:145, 23:07:0101000:148. Если культура или дата разные, укажите в скобках: 23:07:0101000:145 (озимая пшеница, 15.06.2026)"></textarea>
               </label>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="block text-sm">
+                  <span class="mb-1.5 block text-slate-300">Дата проверки (необязательно)</span>
+                  <input name="check_date" type="date" class="w-full rounded-xl border border-white/10 bg-ink px-3.5 py-3 text-white outline-none ring-accent/40 transition focus:ring-2" />
+                </label>
+                <label class="block text-sm">
+                  <span class="mb-1.5 block text-slate-300">Тип культуры (необязательно)</span>
+                  <select name="crop" class="w-full rounded-xl border border-white/10 bg-ink px-3.5 py-3 text-white outline-none ring-accent/40 transition focus:ring-2">
+                    <option value="">Не указано</option>
+                    <option value="любая">Любая / неизвестно</option>
+                    <option value="озимая пшеница">Озимая пшеница</option>
+                    <option value="озимый ячмень">Озимый ячмень</option>
+                    <option value="подсолнечник">Подсолнечник</option>
+                    <option value="кукуруза">Кукуруза</option>
+                    <option value="соя">Соя</option>
+                    <option value="сахарная свекла">Сахарная свекла</option>
+                    <option value="разная">Разная, указана у номеров</option>
+                  </select>
+                </label>
+              </div>
               <button type="submit" class="btn-primary mt-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-ink">Запросить бесплатный тест</button>
               <p id="form-error" class="hidden text-sm text-rose-300">Заполните все поля корректным email.</p>
             </div>
@@ -564,6 +585,8 @@
       const contact = String(data.get("contact") || "").trim();
       const email = String(data.get("email") || "").trim();
       const cadastralNumbers = String(data.get("cadastral_numbers") || "").trim();
+      const checkDate = String(data.get("check_date") || "").trim();
+      const crop = String(data.get("crop") || "").trim();
       const valid = [name, company, contact, email].every(Boolean)
         && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       formError.textContent = "Заполните все поля корректным email.";
@@ -588,6 +611,8 @@
             contact,
             email,
             cadastral_numbers: cadastralNumbers,
+            check_date: checkDate,
+            crop,
           }),
         });
 
