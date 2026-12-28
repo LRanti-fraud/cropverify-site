@@ -92,6 +92,11 @@
       opacity: 1;
       pointer-events: auto;
     }
+    .demo-video {
+      display: block;
+      width: 100%;
+      background: #0e1117;
+    }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .reveal, .card-hover, .btn-primary, .btn-ghost, .toast { transition: none; }
@@ -177,19 +182,21 @@
       </div>
 
       <div class="reveal relative mt-12" id="report">
-        <button type="button" id="open-report-shot" class="block w-full overflow-hidden rounded-2xl border border-white/10 bg-card text-left shadow-glow transition hover:border-accent/30">
+        <div id="open-report-shot" class="block w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-card text-left shadow-glow transition hover:border-accent/30" role="button" tabindex="0" aria-label="Открыть демонстрацию интерфейса CropVerify">
           <div class="flex items-center gap-2 border-b border-white/5 bg-[#0f172a] px-4 py-3">
             <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
             <span class="h-2.5 w-2.5 rounded-full bg-amber-300/80"></span>
             <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
             <span class="ml-2 truncate rounded-md bg-white/5 px-2 py-1 font-mono text-[11px] text-slate-400">app.cropverify.ru / scoring</span>
           </div>
-          <img src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и вердикт RED 100/100" class="block w-full bg-[#0e1117]" />
-        </button>
+          <video id="hero-video" class="demo-video" autoplay muted loop playsinline poster="landing-poster.png" aria-label="Демонстрация рабочего интерфейса CropVerify: спутниковая карта участка и вердикт скоринга">
+            <source src="landing.mp4?v=2" type="video/mp4" />
+          </video>
+        </div>
         <div class="mt-4 flex flex-wrap gap-2">
-          <span class="rounded-lg border border-rose-400/30 bg-rose-500/15 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-rose-300 shadow-lg backdrop-blur">STATUS: RED — 100/100</span>
-          <span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-amber-200 shadow-lg backdrop-blur">Пик NDVI: 0.28</span>
-          <span class="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur">Время API: 2.3 сек</span>
+          <span class="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur">Спутниковая карта участка</span>
+          <span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-amber-200 shadow-lg backdrop-blur">Вердикт скоринга</span>
+          <span class="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur">Время API: 0.7–3 сек</span>
         </div>
       </div>
     </section>
@@ -526,7 +533,9 @@
         <h2 id="report-modal-title" class="text-sm font-semibold text-white">Пример отчёта CropVerify · MVP v2</h2>
         <button type="button" id="close-report" class="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/5 hover:text-white" aria-label="Закрыть">✕</button>
       </div>
-      <img src="landing.png" alt="Пример отчёта CropVerify со статусом RED" class="max-h-[78vh] w-full object-contain bg-[#0e1117]" />
+      <video id="modal-video" class="demo-video max-h-[78vh] object-contain" muted loop playsinline controls poster="landing-poster.png" aria-label="Демонстрация интерфейса CropVerify">
+        <source src="landing.mp4?v=2" type="video/mp4" />
+      </video>
     </div>
   </div>
 
@@ -559,16 +568,35 @@
       });
     });
 
+    const heroVideo = document.getElementById("hero-video");
+    const modalVideo = document.getElementById("modal-video");
+    const reportShot = document.getElementById("open-report-shot");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion && heroVideo) {
+      heroVideo.removeAttribute("autoplay");
+      heroVideo.pause();
+    }
     const openReport = () => {
       reportModal.classList.remove("hidden");
       reportModal.classList.add("flex");
+      if (modalVideo) {
+        modalVideo.currentTime = heroVideo ? heroVideo.currentTime : 0;
+        modalVideo.play().catch(() => {});
+      }
     };
     const closeReport = () => {
       reportModal.classList.add("hidden");
       reportModal.classList.remove("flex");
+      if (modalVideo) modalVideo.pause();
     };
     document.getElementById("open-report").addEventListener("click", openReport);
-    document.getElementById("open-report-shot").addEventListener("click", openReport);
+    reportShot.addEventListener("click", openReport);
+    reportShot.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openReport();
+      }
+    });
     document.getElementById("close-report").addEventListener("click", closeReport);
     reportModal.addEventListener("click", (event) => {
       if (event.target === reportModal) closeReport();
