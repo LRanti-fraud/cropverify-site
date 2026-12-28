@@ -352,26 +352,36 @@
         <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Технологии</h2>
         <p class="mt-4 text-slate-300">Контур, на котором уже считается вердикт MVP v2, и источники данных, которые кредитор может проверить в отчёте.</p>
       </div>
-      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
+          <p class="font-mono text-xs text-accent">GEO</p>
+          <h3 class="mt-2 font-semibold text-white">Кадастр / GeoJSON</h3>
+          <p class="mt-2 text-sm text-slate-300">Контур из публичной карты Росреестра или загруженного файла, репроекция в UTM и внутренний буфер 18&nbsp;м.</p>
+        </div>
         <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
           <p class="font-mono text-xs text-accent">DATA</p>
           <h3 class="mt-2 font-semibold text-white">Sentinel-2 COG</h3>
-          <p class="mt-2 text-sm text-slate-300">Оконное чтение по HTTP Range, маска SCL, RGB и индексы по контуру поля.</p>
+          <p class="mt-2 text-sm text-slate-300">Оконное чтение за 180 дней: сначала маска облаков SCL, затем каналы только у наименее облачных сцен.</p>
         </div>
         <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
           <p class="font-mono text-xs text-accent">INDEX</p>
           <h3 class="mt-2 font-semibold text-white">NDVI · NDMI · SAVI</h3>
-          <p class="mt-2 text-sm text-slate-300">Вегетация, влажность листа и почвенно-скорректированный индекс без шума открытого грунта.</p>
+          <p class="mt-2 text-sm text-slate-300">Вегетация, влажность листа, почвенно-скорректированный индекс и доля открытого грунта внутри контура.</p>
         </div>
         <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
-          <p class="font-mono text-xs text-accent">GEO</p>
-          <h3 class="mt-2 font-semibold text-white">Кадастр / GeoJSON</h3>
-          <p class="mt-2 text-sm text-slate-300">Вход по кадастровому номеру или загруженному контуру, внутренний буфер 18&nbsp;м.</p>
+          <p class="font-mono text-xs text-accent">CURVE</p>
+          <h3 class="mt-2 font-semibold text-white">Сезонная кривая NDVI</h3>
+          <p class="mt-2 text-sm text-slate-300">Пик сезона, набор биомассы за ~35 дней, спад после уборки и весенний полог — чтобы отличить посев от пустыря.</p>
+        </div>
+        <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
+          <p class="font-mono text-xs text-accent">ZONE</p>
+          <h3 class="mt-2 font-semibold text-white">Зоны и культуры</h3>
+          <p class="mt-2 text-sm text-slate-300">Три агроклиматические зоны со сдвигом фенологии, сверка с заявленной культурой и семейство культуры в режиме «любая».</p>
         </div>
         <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
           <p class="font-mono text-xs text-accent">METEO</p>
-          <h3 class="mt-2 font-semibold text-white">Open-Meteo</h3>
-          <p class="mt-2 text-sm text-slate-300">Осадки и активные температуры за 60 дней плюс локальный бенчмарк соседних хозяйств.</p>
+          <h3 class="mt-2 font-semibold text-white">Open-Meteo и соседи</h3>
+          <p class="mt-2 text-sm text-slate-300">Осадки и активные температуры за 60 дней плюс сравнение с соседними хозяйствами в радиусе 1,5–2&nbsp;км.</p>
         </div>
       </div>
     </section>
