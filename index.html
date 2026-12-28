@@ -97,6 +97,9 @@
       width: 100%;
       background: #0e1117;
     }
+    .demo-video.hidden {
+      display: none;
+    }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .reveal, .card-hover, .btn-primary, .btn-ghost, .toast { transition: none; }
@@ -189,8 +192,10 @@
             <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
             <span class="ml-2 truncate rounded-md bg-white/5 px-2 py-1 font-mono text-[11px] text-slate-400">app.cropverify.ru / scoring</span>
           </div>
-          <video id="hero-video" class="demo-video" autoplay muted loop playsinline poster="landing-poster.png" aria-label="Демонстрация рабочего интерфейса CropVerify: спутниковая карта участка и вердикт скоринга">
-            <source src="landing.mp4?v=2" type="video/mp4" />
+          <img id="hero-fallback" src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и вердикт скоринга" class="demo-video hidden" />
+          <video id="hero-video" class="demo-video" autoplay muted loop playsinline poster="landing.png" aria-label="Демонстрация рабочего интерфейса CropVerify: спутниковая карта участка и вердикт скоринга">
+            <source src="landing.mp4?v=3" type="video/mp4" />
+            <img src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и вердикт скоринга" class="demo-video" />
           </video>
         </div>
         <div class="mt-4 flex flex-wrap gap-2">
@@ -533,8 +538,10 @@
         <h2 id="report-modal-title" class="text-sm font-semibold text-white">Пример отчёта CropVerify · MVP v2</h2>
         <button type="button" id="close-report" class="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/5 hover:text-white" aria-label="Закрыть">✕</button>
       </div>
-      <video id="modal-video" class="demo-video max-h-[78vh] object-contain" muted loop playsinline controls poster="landing-poster.png" aria-label="Демонстрация интерфейса CropVerify">
-        <source src="landing.mp4?v=2" type="video/mp4" />
+      <img id="modal-fallback" src="landing.png" alt="Пример отчёта CropVerify" class="demo-video hidden max-h-[78vh] object-contain" />
+      <video id="modal-video" class="demo-video max-h-[78vh] object-contain" muted loop playsinline controls poster="landing.png" aria-label="Демонстрация интерфейса CropVerify">
+        <source src="landing.mp4?v=3" type="video/mp4" />
+        <img src="landing.png" alt="Пример отчёта CropVerify" class="demo-video max-h-[78vh] object-contain" />
       </video>
     </div>
   </div>
@@ -570,8 +577,25 @@
 
     const heroVideo = document.getElementById("hero-video");
     const modalVideo = document.getElementById("modal-video");
+    const heroFallback = document.getElementById("hero-fallback");
+    const modalFallback = document.getElementById("modal-fallback");
     const reportShot = document.getElementById("open-report-shot");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const showVideoFallback = (video, fallback) => {
+      if (!video) return;
+      video.pause();
+      video.classList.add("hidden");
+      if (fallback) fallback.classList.remove("hidden");
+    };
+    const bindVideoFallback = (video, fallback) => {
+      if (!video) return;
+      const fail = () => showVideoFallback(video, fallback);
+      video.addEventListener("error", fail);
+      const source = video.querySelector("source");
+      if (source) source.addEventListener("error", fail);
+    };
+    bindVideoFallback(heroVideo, heroFallback);
+    bindVideoFallback(modalVideo, modalFallback);
     if (reduceMotion && heroVideo) {
       heroVideo.removeAttribute("autoplay");
       heroVideo.pause();
@@ -579,8 +603,8 @@
     const openReport = () => {
       reportModal.classList.remove("hidden");
       reportModal.classList.add("flex");
-      if (modalVideo) {
-        modalVideo.currentTime = heroVideo ? heroVideo.currentTime : 0;
+      if (modalVideo && !modalVideo.classList.contains("hidden")) {
+        modalVideo.currentTime = heroVideo && !heroVideo.classList.contains("hidden") ? heroVideo.currentTime : 0;
         modalVideo.play().catch(() => {});
       }
     };
