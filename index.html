@@ -127,7 +127,7 @@
       <nav class="hidden items-center gap-7 text-sm text-slate-300 lg:flex" aria-label="Основное меню">
         <a href="#features" class="transition hover:text-white">Возможности</a>
         <a href="#roadmap" class="transition hover:text-white">Дорожная карта (R&amp;D)</a>
-        <a href="#finance" class="transition hover:text-white">Финанализ 2027</a>
+        <a href="#finance" class="transition hover:text-white">Потенциал урожая</a>
         <a href="#pricing" class="transition hover:text-white">Тарифы</a>
         <a href="#tech" class="transition hover:text-white">Технологии</a>
       </nav>
@@ -143,7 +143,7 @@
       <div class="flex flex-col gap-3 text-sm text-slate-300">
         <a href="#features" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Возможности</a>
         <a href="#roadmap" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Дорожная карта (R&amp;D)</a>
-        <a href="#finance" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Финанализ 2027</a>
+        <a href="#finance" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Потенциал урожая</a>
         <a href="#pricing" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Тарифы</a>
         <a href="#tech" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Технологии</a>
         <a href="#blind-test" class="btn-primary mt-1 rounded-xl bg-accent px-4 py-2.5 text-center font-semibold text-ink">Заказать слепой тест</a>
@@ -289,15 +289,15 @@
             </li>
             <li class="rounded-xl border border-white/5 bg-ink/40 p-4">
               <p class="font-semibold text-white">2. ML-модель скоринга (CatBoost + SHAP)</p>
-              <p class="mt-2 text-sm leading-relaxed text-slate-300">Расчёт вероятности кредитного дефолта, обученный на исторической выборке арбитражных споров.</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-300">Расчёт вероятности кредитного дефолта по состоянию посевов и истории вегетации поля.</p>
             </li>
             <li class="rounded-xl border border-white/5 bg-ink/40 p-4">
               <p class="font-semibold text-white">3. База двойных залогов (PostGIS) и триггерный автомониторинг посевов</p>
               <p class="mt-2 text-sm leading-relaxed text-slate-300">Кросс-проверка геометрии участков и Telegram-алерты каждые 14 дней.</p>
             </li>
             <li class="rounded-xl border border-white/5 bg-ink/40 p-4">
-              <p class="font-semibold text-white">4. Полный финансовый анализ контрагента</p>
-              <p class="mt-2 text-sm leading-relaxed text-slate-300">Спутниковая оценка выручки с урожая, нормативная себестоимость, сверка с реестрами по ИНН и расчёт безопасного кредитного лимита. План релиза 2027.</p>
+              <p class="font-semibold text-white">4. Оценка денежного потенциала урожая и безопасного лимита</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-300">Перевод состояния посевов в рубли: ожидаемая выручка с урожая, маржа хозяйства и безопасный кредитный лимит, чтобы кредитор видел, хватит ли денег от будущего урожая на погашение долгов. План релиза 2027.</p>
             </li>
           </ol>
         </div>
@@ -307,8 +307,8 @@
     <section id="finance" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
       <div class="reveal max-w-3xl">
         <p class="text-sm font-semibold uppercase tracking-[0.18em] text-amber-300">План R&amp;D · Релиз 2027</p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Как будет работать финансовый анализ контрагента</h2>
-        <p class="mt-4 text-slate-300">Это план модуля на 2027 год в рамках грантового контура. В текущем MVP v2 финансовый анализ не считается: пилоты получают спутниковый вердикт по полю. После релиза модуль войдёт в тариф «Премиум».</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Как будет работать оценка денежного потенциала урожая и безопасного лимита</h2>
+        <p class="mt-4 text-slate-300">Это план модуля на 2027 год в рамках грантового контура. Модуль переводит состояние посевов в рубли, чтобы кредитор видел, хватит ли фермеру денег от будущего урожая расплатиться по долгам. В текущем MVP v2 этот расчёт не выполняется: пилоты получают спутниковый вердикт по полю. После релиза модуль войдёт в тариф «Премиум».</p>
         <span class="mt-4 inline-flex rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-400/30">В разработке • Релиз 2027</span>
       </div>
 
@@ -318,7 +318,7 @@
           <h3 class="mt-3 text-xl font-semibold text-white">Расчёт реальной выручки с урожая по спутнику</h3>
           <p class="mt-3 leading-relaxed text-slate-300">Система распознает культуры на всех участках заёмщика и оценит состояние биомассы по <span class="font-mono text-amber-100">NDVI / NDMI</span>. Ожидаемая выручка считается по формуле:</p>
           <p class="mt-3 rounded-xl border border-white/5 bg-ink/50 px-3 py-3 font-mono text-xs leading-relaxed text-amber-100 sm:text-sm">Σ (Площадьᵢ × Прогноз урожайностиᵢ × Рыночная ценаᵢ)</p>
-          <p class="mt-3 text-sm leading-relaxed text-slate-400">Так кредитор увидит объективный потенциал урожая, даже если фермер занижает обороты в официальной отчётности.</p>
+          <p class="mt-3 text-sm leading-relaxed text-slate-400">Так кредитор увидит, сколько рублей может дать будущий урожай, исходя из фактического состояния посевов.</p>
         </article>
 
         <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
@@ -330,17 +330,17 @@
 
         <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
           <p class="font-mono text-xs font-semibold text-amber-200">Шаг 3 · 2027</p>
-          <h3 class="mt-3 text-xl font-semibold text-white">Сверка с отчётностью и долговой нагрузкой</h3>
-          <p class="mt-3 leading-relaxed text-slate-300">По ИНН через API-шлюзы ГИР БО ФНС, ФССП, Федресурс, КАД Арбитр и реестр залогов ФНП модуль подтянет официальную выручку и прибыль, налоговые долги, блокировки счетов, исполнительные производства, иски поставщиков СЗР и лизинговых компаний, а также уже зарегистрированные залоги на технику и будущий урожай.</p>
+          <h3 class="mt-3 text-xl font-semibold text-white">Сравнение денежного потенциала урожая с долговой нагрузкой</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">Модуль сопоставит расчётную выручку и полевую маржу с суммой долгов, которые фермер должен погасить. Кредитор увидит, хватит ли денег от будущего урожая, чтобы закрыть обязательства.</p>
         </article>
 
         <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
           <p class="font-mono text-xs font-semibold text-amber-200">Шаг 4 · 2027</p>
           <h3 class="mt-3 text-xl font-semibold text-white">Безопасный кредитный лимит (Safe Credit Limit)</h3>
-          <p class="mt-3 leading-relaxed text-slate-300">Модель CatBoost сведёт физический потенциал поля и финансовые обязательства в рекомендацию для кредитора.</p>
+          <p class="mt-3 leading-relaxed text-slate-300">Модель CatBoost сведёт денежный потенциал урожая и долговую нагрузку в рекомендацию для кредитора: хватит ли фермеру денег от будущего урожая, чтобы расплатиться.</p>
           <ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-300">
-            <li>Если бухгалтерия слабая, спутник подтверждает высокую маржу с поля и судов нет — система сможет рекомендовать товарный кредит.</li>
-            <li>Если запрошенный кредит вместе с текущими долгами в арбитраже превышает расчётную маржу с поля — система поставит красный флаг и рассчитает безопасный порог отгрузки.</li>
+            <li>Если спутник подтверждает высокую маржу с поля и расчётной выручки хватает на погашение долгов — система сможет рекомендовать товарный кредит.</li>
+            <li>Если запрошенный кредит вместе с текущими долгами превышает расчётную маржу с поля — система поставит красный флаг и рассчитает безопасный порог отгрузки.</li>
           </ul>
         </article>
       </div>
@@ -431,7 +431,7 @@
           <p class="mt-4 text-sm text-emerald-300">до 150 заёмщиков (ИНН)</p>
           <ul class="mt-5 flex-1 space-y-2 text-sm text-slate-300">
             <li>Всё из «Бизнеса»</li>
-            <li>Полный финансовый анализ контрагента <span class="text-amber-200">(план релиза 2027&nbsp;г.)</span></li>
+            <li>Оценка денежного потенциала урожая и безопасного лимита <span class="text-amber-200">(план релиза 2027&nbsp;г.)</span></li>
             <li>Всепогодный радар Sentinel-1 <span class="text-amber-200">(модуль в разработке, релиз 2027&nbsp;г.)</span></li>
             <li>Автомониторинг и Telegram-алерты <span class="text-amber-200">(модуль в разработке, релиз 2027&nbsp;г.)</span></li>
           </ul>
@@ -455,7 +455,7 @@
       <div class="reveal mt-6 rounded-2xl border border-white/8 bg-card px-5 py-4">
         <p class="text-sm font-semibold text-white">Фиксация пилотной цены</p>
         <p class="mt-2 text-sm leading-relaxed text-slate-300">
-          Цены на этой странице действуют для пилотных подключений сезона 2026–2027. Для клиентов, заключивших договор до релиза модулей 2027 года, стоимость пакета фиксируется на 12 месяцев. После запуска финансового анализа, базы двойных залогов и радарного контура коммерческая сетка будет пересмотрена.
+          Цены на этой странице действуют для пилотных подключений сезона 2026–2027. Для клиентов, заключивших договор до релиза модулей 2027 года, стоимость пакета фиксируется на 12 месяцев. После запуска оценки денежного потенциала урожая, базы двойных залогов и радарного контура коммерческая сетка будет пересмотрена.
         </p>
       </div>
       <p class="reveal mt-4 text-sm leading-relaxed text-slate-400">
