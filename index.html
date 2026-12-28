@@ -245,26 +245,34 @@
 
       <div class="mt-10 grid gap-6 lg:grid-cols-2">
         <div class="reveal rounded-2xl border border-accent/20 bg-card p-6 sm:p-8">
-          <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="text-xl font-semibold text-white">Текущее ядро</h3>
             <span class="rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">MVP v2 — доступно для пилотов сейчас</span>
           </div>
           <ol class="mt-6 space-y-4">
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">01</span>
-              <p class="text-slate-300">Оконное чтение COG Sentinel-2 (<span class="font-mono text-emerald-200">HTTP Range</span>) без скачивания полного GeoTIFF.</p>
+              <p class="text-slate-300">Контур по кадастровому номеру из публичной карты Росреестра или по GeoJSON; репроекция в UTM и внутренний буфер 18&nbsp;м от лесополос.</p>
             </li>
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">02</span>
-              <p class="text-slate-300">Маска облаков <span class="font-mono text-emerald-200">SCL</span> и отбор наименее облачных сцен в сезонном окне.</p>
+              <p class="text-slate-300">Оконное чтение COG Sentinel-2 (<span class="font-mono text-emerald-200">HTTP Range</span>): сначала маска <span class="font-mono text-emerald-200">SCL</span>, затем каналы только у наименее облачных сцен за 180 дней.</p>
             </li>
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">03</span>
-              <p class="text-slate-300">Расчёт индексов <span class="font-mono text-emerald-200">NDVI</span>, <span class="font-mono text-emerald-200">NDMI</span>, <span class="font-mono text-emerald-200">SAVI</span> внутри контура с буфером от лесополос.</p>
+              <p class="text-slate-300">Индексы <span class="font-mono text-emerald-200">NDVI</span>, <span class="font-mono text-emerald-200">NDMI</span>, <span class="font-mono text-emerald-200">SAVI</span> и доля открытого грунта внутри сжатого контура.</p>
             </li>
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">04</span>
-              <p class="text-slate-300">Локальный бенчмарк (1,5&nbsp;км) и агрометео <span class="font-mono text-emerald-200">Open-Meteo</span> за 60 дней.</p>
+              <p class="text-slate-300">Сезонная кривая NDVI: пик, набор биомассы за ~35 дней, спад после уборки и весенний полог — чтобы отличить культурный посев от заросшего пустыря.</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">05</span>
+              <p class="text-slate-300">Три агроклиматические зоны со сдвигом фенологии и сверка с заявленной культурой; в режиме «любая» — семейство культуры по форме сезона.</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">06</span>
+              <p class="text-slate-300">Сравниваем поле с соседними хозяйствами в радиусе 1,5–2&nbsp;км и с погодой <span class="font-mono text-emerald-200">Open-Meteo</span> за 60 дней: осадки и активные температуры.</p>
             </li>
           </ol>
         </div>
