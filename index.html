@@ -100,6 +100,30 @@
     .demo-video.hidden {
       display: none;
     }
+    .bench-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #1f2937;
+    }
+    .bench-track > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #10b981, #34d399);
+    }
+    .bench-chart {
+      width: 100%;
+      height: 200px;
+    }
+    .bench-mode.is-active {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.15);
+      color: #a7f3d0;
+    }
+    .region-bar {
+      cursor: pointer;
+    }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .reveal, .card-hover, .btn-primary, .btn-ghost, .toast { transition: none; }
@@ -126,6 +150,7 @@
 
       <nav class="hidden items-center gap-7 text-sm text-slate-300 lg:flex" aria-label="Основное меню">
         <a href="#features" class="transition hover:text-white">Возможности</a>
+        <a href="#benchmark" class="transition hover:text-white">Бенчмарк</a>
         <a href="#roadmap" class="transition hover:text-white">Дорожная карта (R&amp;D)</a>
         <a href="#finance" class="transition hover:text-white">Потенциал урожая</a>
         <a href="#pricing" class="transition hover:text-white">Тарифы</a>
@@ -142,6 +167,7 @@
     <div id="mobile-menu" class="hidden border-t border-white/5 bg-ink/95 px-4 py-4 lg:hidden">
       <div class="flex flex-col gap-3 text-sm text-slate-300">
         <a href="#features" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Возможности</a>
+        <a href="#benchmark" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Бенчмарк</a>
         <a href="#roadmap" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Дорожная карта (R&amp;D)</a>
         <a href="#finance" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Потенциал урожая</a>
         <a href="#pricing" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Тарифы</a>
@@ -184,25 +210,130 @@
         </dl>
       </div>
 
-      <div class="reveal relative mt-12" id="report">
-        <div id="open-report-shot" class="block w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-card text-left shadow-glow transition hover:border-accent/30" role="button" tabindex="0" aria-label="Открыть демонстрацию интерфейса CropVerify">
-          <div class="flex items-center gap-2 border-b border-white/5 bg-[#0f172a] px-4 py-3">
-            <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-amber-300/80"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
-            <span class="ml-2 truncate rounded-md bg-white/5 px-2 py-1 font-mono text-[11px] text-slate-400">app.cropverify.ru / scoring</span>
+      <div class="reveal relative mt-12 grid items-start gap-6 xl:grid-cols-[1.12fr_0.88fr]" id="report">
+        <div>
+          <div id="open-report-shot" class="block w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-card text-left shadow-glow transition hover:border-accent/30" role="button" tabindex="0" aria-label="Открыть демонстрацию интерфейса CropVerify">
+            <div class="flex items-center gap-2 border-b border-white/5 bg-[#0f172a] px-4 py-3">
+              <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-amber-300/80"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
+              <span class="ml-2 truncate rounded-md bg-white/5 px-2 py-1 font-mono text-[11px] text-slate-400">app.cropverify.ru / scoring</span>
+            </div>
+            <img id="hero-fallback" src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и вердикт скоринга" class="demo-video hidden" />
+            <video id="hero-video" class="demo-video" autoplay muted loop playsinline poster="landing.png" aria-label="Демонстрация рабочего интерфейса CropVerify: спутниковая карта участка и вердикт скоринга">
+              <source src="landing.mp4?v=3" type="video/mp4" />
+              <img src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и вердикт скоринга" class="demo-video" />
+            </video>
           </div>
-          <img id="hero-fallback" src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и вердикт скоринга" class="demo-video hidden" />
-          <video id="hero-video" class="demo-video" autoplay muted loop playsinline poster="landing.png" aria-label="Демонстрация рабочего интерфейса CropVerify: спутниковая карта участка и вердикт скоринга">
-            <source src="landing.mp4?v=3" type="video/mp4" />
-            <img src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и вердикт скоринга" class="demo-video" />
-          </video>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur">Спутниковая карта участка</span>
+            <span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-amber-200 shadow-lg backdrop-blur">Вердикт скоринга</span>
+            <span class="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur">Время API: 0.7–3 сек</span>
+          </div>
         </div>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <span class="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur">Спутниковая карта участка</span>
-          <span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-amber-200 shadow-lg backdrop-blur">Вердикт скоринга</span>
-          <span class="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur">Время API: 0.7–3 сек</span>
+
+        <aside class="scroll-mt-24 rounded-2xl border border-white/10 bg-card p-4 shadow-glow sm:p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">OSM ретро-тест · сезон 2025</p>
+              <h2 class="mt-1 text-lg font-semibold text-white">Бенчмарк на 800 контурах</h2>
+            </div>
+            <span class="rounded-full border border-white/10 bg-ink/60 px-2.5 py-1 font-mono text-[11px] text-slate-300">01.10.2025 · любая</span>
+          </div>
+          <p class="mt-3 text-xs leading-relaxed text-slate-400">
+            600 пашен и 200 залежей без лугов. Решение «пустырь» — семейство «Посев не подтверждён / пустырь».
+            ROC-AUC считается по шансу этого вердикта, а не по общему risk score светофора.
+          </p>
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            <div class="rounded-xl border border-white/5 bg-ink/50 px-3 py-2.5">
+              <p class="text-[10px] uppercase tracking-wide text-slate-400">Accuracy</p>
+              <p class="mt-1 font-mono text-xl font-semibold text-white">96.0%</p>
+            </div>
+            <div class="rounded-xl border border-white/5 bg-ink/50 px-3 py-2.5">
+              <p class="text-[10px] uppercase tracking-wide text-slate-400">ROC-AUC</p>
+              <p class="mt-1 font-mono text-xl font-semibold text-emerald-300">0.984</p>
+            </div>
+            <div class="rounded-xl border border-white/5 bg-ink/50 px-3 py-2.5">
+              <p class="text-[10px] uppercase tracking-wide text-slate-400">Валидные поля</p>
+              <p class="mt-1 font-mono text-xl font-semibold text-white">96.0%</p>
+            </div>
+            <div class="rounded-xl border border-white/5 bg-ink/50 px-3 py-2.5">
+              <p class="text-[10px] uppercase tracking-wide text-slate-400">Пустыри</p>
+              <p class="mt-1 font-mono text-xl font-semibold text-white">96.0%</p>
+            </div>
+          </div>
+          <a href="#benchmark" class="btn-ghost mt-4 inline-flex w-full items-center justify-center rounded-xl border border-white/10 bg-ink/50 px-4 py-2.5 text-sm font-semibold text-white">Открыть интерактивный дашборд</a>
+        </aside>
+      </div>
+    </section>
+
+    <section id="benchmark" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
+      <div class="reveal max-w-3xl">
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Полный цикл вегетации 2025</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Интерактивный бенчмарк скоринга</h2>
+        <p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+          Переключайте режим проверки, наводите курсор на ROC/PR-кривые и смотрите accuracy по регионам.
+          Положительный класс — пустырь. Дата проверки 1 октября 2025, окно 180 дней.
+        </p>
+      </div>
+
+      <div class="reveal mt-8 rounded-2xl border border-white/10 bg-card p-4 shadow-glow sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="bench-modes" class="flex flex-wrap gap-2">
+            <button type="button" data-mode="any" class="bench-mode rounded-xl border border-accent/40 bg-accent/15 px-3 py-2 text-xs font-semibold text-emerald-200">Любая культура</button>
+            <button type="button" data-mode="declared" class="bench-mode rounded-xl border border-white/10 bg-ink/50 px-3 py-2 text-xs font-semibold text-slate-300">Заявленная культура</button>
+            <button type="button" data-mode="baseline" class="bench-mode rounded-xl border border-white/10 bg-ink/50 px-3 py-2 text-xs font-semibold text-slate-300">База до правок</button>
+          </div>
+          <p id="bench-mode-note" class="font-mono text-[11px] text-slate-400">01.10.2025 · 800 полей</p>
         </div>
+
+        <div id="bench-kpis" class="mt-5 grid grid-cols-2 gap-2 md:grid-cols-4"></div>
+
+        <div class="mt-5 grid gap-4 lg:grid-cols-2">
+          <div class="rounded-xl border border-white/5 bg-ink/40 p-4">
+            <p class="text-[11px] font-semibold text-slate-300">Матрица ошибок</p>
+            <div id="bench-confusion" class="mt-3 grid grid-cols-2 gap-1.5 text-center font-mono text-xs"></div>
+          </div>
+          <div class="rounded-xl border border-white/5 bg-ink/40 p-4">
+            <p class="text-[11px] font-semibold text-slate-300">Светофор и служебные метрики</p>
+            <div id="bench-status" class="mt-3 space-y-2 text-[11px]"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 grid gap-4 lg:grid-cols-2">
+          <div class="rounded-xl border border-white/5 bg-ink/40 p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-semibold text-slate-300">ROC-кривая</p>
+              <p id="roc-auc-label" class="font-mono text-[11px] text-amber-200"></p>
+            </div>
+            <svg id="roc-chart" class="bench-chart mt-2" viewBox="0 0 320 200" role="img" aria-label="ROC-кривая бенчмарка"></svg>
+            <p id="roc-hover" class="mt-1 font-mono text-[11px] text-slate-400">Наведите курсор на кривую</p>
+          </div>
+          <div class="rounded-xl border border-white/5 bg-ink/40 p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-semibold text-slate-300">PR-кривая</p>
+              <p id="pr-auc-label" class="font-mono text-[11px] text-amber-200"></p>
+            </div>
+            <svg id="pr-chart" class="bench-chart mt-2" viewBox="0 0 320 200" role="img" aria-label="PR-кривая бенчмарка"></svg>
+            <p id="pr-hover" class="mt-1 font-mono text-[11px] text-slate-400">Наведите курсор на кривую</p>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-xl border border-white/5 bg-ink/40 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] font-semibold text-slate-300">Accuracy по регионам</p>
+            <p id="region-detail" class="text-[11px] text-slate-400">Нажмите регион, чтобы увидеть пашню и пустыри отдельно</p>
+          </div>
+          <div id="region-bars" class="mt-3 space-y-1.5"></div>
+        </div>
+
+        <p id="bench-roc-note" class="mt-4 text-xs leading-relaxed text-slate-500">
+          ROC-AUC по risk score для режима «любая культура» равен 0.786: 143 действующих поля получили RED из‑за слабого пика или стресса, но не были названы пустырём.
+          Поэтому ранжирование идёт по шансу вердикта «Посев не подтверждён / пустырь». Старый расчёт по risk score оставлен как диагностический.
+        </p>
+        <p id="bench-declared-note" class="mt-2 hidden text-xs leading-relaxed text-amber-200/80">
+          В режиме заявленной культуры OSM почти не содержит тегов культуры, поэтому пшеница и подсолнечник назначены синтетически, а 25% пашен получили подмену. Accuracy 74.1% и слабая детекция подмены показаны как есть.
+        </p>
       </div>
     </section>
 
@@ -706,6 +837,193 @@
         if (submitBtn) submitBtn.disabled = false;
       }
     });
+
+    const BENCH = {"baseline": {"check_date": "2025-10-01", "n": 800, "accuracy": 72.8, "roc_auc": 0.506, "pr_auc": 0.41, "roc_auc_risk": 0.441, "pr_auc_risk": 0.248, "valid_fields": 86.8, "fallow": 30.5, "precision_fallow": 43.6, "recall_fallow": 30.5, "family": 72.8, "confusion": {"tp": 61, "tn": 521, "fp": 79, "fn": 139}, "status": {"active_crop": {"GREEN": 297, "YELLOW": 148, "RED": 155}, "fallow_land": {"GREEN": 115, "YELLOW": 15, "RED": 70}}, "regions": [{"region": "Белгородская область", "n": 120, "accuracy_pct": 85.0, "active_ok_pct": 85.0, "fallow_ok_pct": null}, {"region": "Волгоградская область", "n": 31, "accuracy_pct": 61.3, "active_ok_pct": 63.3, "fallow_ok_pct": 0.0}, {"region": "Воронежская область", "n": 118, "accuracy_pct": 92.4, "active_ok_pct": 94.8, "fallow_ok_pct": 0.0}, {"region": "Краснодарский край", "n": 108, "accuracy_pct": 90.7, "active_ok_pct": 91.4, "fallow_ok_pct": 66.7}, {"region": "Курская область", "n": 32, "accuracy_pct": 93.8, "active_ok_pct": 93.8, "fallow_ok_pct": null}, {"region": "Липецкая область", "n": 44, "accuracy_pct": 86.4, "active_ok_pct": 86.4, "fallow_ok_pct": null}, {"region": "Ростовская область", "n": 34, "accuracy_pct": 58.8, "active_ok_pct": 58.8, "fallow_ok_pct": null}, {"region": "Тамбовская область", "n": 121, "accuracy_pct": 88.4, "active_ok_pct": 89.2, "fallow_ok_pct": 0.0}, {"region": "Тверская область", "n": 192, "accuracy_pct": 30.7, "active_ok_pct": null, "fallow_ok_pct": 30.7}], "roc": [[0.0, 0.0], [0.0, 0.07], [0.012, 0.08], [0.013, 0.145], [0.03, 0.225], [0.065, 0.225], [0.068, 0.28], [0.087, 0.28], [0.097, 0.29], [0.107, 0.305], [0.12, 0.305], [0.132, 0.305], [0.142, 0.305], [0.147, 0.305], [0.148, 0.315], [0.162, 0.315], [0.167, 0.325], [0.17, 0.335], [0.208, 0.355], [0.223, 0.385], [0.242, 0.385], [0.482, 0.455], [0.708, 0.53], [1.0, 1.0]], "pr": [[0.025, 1.0], [0.075, 0.938], [0.145, 0.784], [0.225, 0.714], [0.24, 0.552], [0.28, 0.577], [0.28, 0.496], [0.305, 0.508], [0.305, 0.484], [0.305, 0.436], [0.305, 0.418], [0.31, 0.413], [0.315, 0.412], [0.315, 0.389], [0.335, 0.396], [0.34, 0.364], [0.385, 0.365], [0.385, 0.347], [0.455, 0.218], [1.0, 0.25]], "p50": 10.42, "p95": 18.55}, "any": {"check_date": "2025-10-01", "n": 800, "accuracy": 96.0, "roc_auc": 0.984, "pr_auc": 0.959, "roc_auc_risk": 0.786, "pr_auc_risk": 0.447, "valid_fields": 96.0, "fallow": 96.0, "precision_fallow": 88.9, "recall_fallow": 96.0, "family": 96.0, "confusion": {"tp": 192, "tn": 576, "fp": 24, "fn": 8}, "status": {"active_crop": {"GREEN": 366, "YELLOW": 67, "RED": 167}, "fallow_land": {"GREEN": 2, "YELLOW": 2, "RED": 196}}, "regions": [{"region": "Белгородская область", "n": 120, "accuracy_pct": 95.8, "active_ok_pct": 95.8, "fallow_ok_pct": null}, {"region": "Волгоградская область", "n": 31, "accuracy_pct": 96.8, "active_ok_pct": 100.0, "fallow_ok_pct": 0.0}, {"region": "Воронежская область", "n": 118, "accuracy_pct": 95.8, "active_ok_pct": 98.3, "fallow_ok_pct": 0.0}, {"region": "Краснодарский край", "n": 108, "accuracy_pct": 99.1, "active_ok_pct": 100.0, "fallow_ok_pct": 66.7}, {"region": "Курская область", "n": 32, "accuracy_pct": 90.6, "active_ok_pct": 90.6, "fallow_ok_pct": null}, {"region": "Липецкая область", "n": 44, "accuracy_pct": 81.8, "active_ok_pct": 81.8, "fallow_ok_pct": null}, {"region": "Ростовская область", "n": 34, "accuracy_pct": 100.0, "active_ok_pct": 100.0, "fallow_ok_pct": null}, {"region": "Тамбовская область", "n": 121, "accuracy_pct": 94.2, "active_ok_pct": 95.0, "fallow_ok_pct": 0.0}, {"region": "Тверская область", "n": 192, "accuracy_pct": 99.0, "active_ok_pct": null, "fallow_ok_pct": 99.0}], "roc": [[0.0, 0.0], [0.0, 0.295], [0.002, 0.295], [0.002, 0.33], [0.003, 0.37], [0.005, 0.425], [0.013, 0.95], [0.018, 0.95], [0.018, 0.96], [0.022, 0.96], [0.04, 0.96], [0.043, 0.965], [0.045, 0.965], [0.053, 0.965], [0.085, 0.97], [0.105, 0.97], [0.112, 0.975], [0.13, 0.975], [0.142, 0.975], [0.197, 0.98], [0.203, 0.98], [0.308, 0.99], [0.437, 0.995], [1.0, 1.0]], "pr": [[0.125, 1.0], [0.295, 0.983], [0.33, 0.985], [0.375, 0.962], [0.425, 0.966], [0.95, 0.96], [0.955, 0.946], [0.96, 0.937], [0.96, 0.889], [0.965, 0.881], [0.965, 0.877], [0.965, 0.858], [0.97, 0.792], [0.97, 0.746], [0.975, 0.714], [0.975, 0.696], [0.975, 0.687], [0.98, 0.616], [0.99, 0.517], [1.0, 0.25]], "p50": 10.13, "p95": 18.75}, "declared": {"check_date": "2025-10-01", "n": 800, "accuracy": 74.1, "roc_auc": 0.791, "pr_auc": 0.452, "roc_auc_risk": 0.696, "pr_auc_risk": 0.355, "valid_fields": 66.2, "fallow": 98.0, "precision_fallow": 49.1, "recall_fallow": 98.0, "family": 48.6, "confusion": {"tp": 196, "tn": 397, "fp": 203, "fn": 4}, "status": {"active_crop": {"GREEN": 207, "YELLOW": 48, "RED": 345}, "fallow_land": {"GREEN": 2, "YELLOW": 5, "RED": 193}}, "regions": [{"region": "Белгородская область", "n": 120, "accuracy_pct": 77.5, "active_ok_pct": 77.5, "fallow_ok_pct": null}, {"region": "Волгоградская область", "n": 31, "accuracy_pct": 58.1, "active_ok_pct": 56.7, "fallow_ok_pct": 100.0}, {"region": "Воронежская область", "n": 118, "accuracy_pct": 83.9, "active_ok_pct": 84.3, "fallow_ok_pct": 66.7}, {"region": "Краснодарский край", "n": 108, "accuracy_pct": 38.0, "active_ok_pct": 37.1, "fallow_ok_pct": 66.7}, {"region": "Курская область", "n": 32, "accuracy_pct": 81.2, "active_ok_pct": 81.2, "fallow_ok_pct": null}, {"region": "Липецкая область", "n": 44, "accuracy_pct": 70.5, "active_ok_pct": 70.5, "fallow_ok_pct": null}, {"region": "Ростовская область", "n": 34, "accuracy_pct": 17.6, "active_ok_pct": 17.6, "fallow_ok_pct": null}, {"region": "Тамбовская область", "n": 121, "accuracy_pct": 73.6, "active_ok_pct": 73.3, "fallow_ok_pct": 100.0}, {"region": "Тверская область", "n": 192, "accuracy_pct": 99.0, "active_ok_pct": null, "fallow_ok_pct": 99.0}], "roc": [[0.0, 0.0], [0.237, 0.35], [0.247, 0.96], [0.322, 0.965], [0.33, 0.965], [0.338, 0.98], [0.453, 0.98], [0.583, 0.98], [0.625, 0.98], [0.628, 0.98], [0.652, 0.985], [0.652, 0.99], [0.657, 0.99], [0.658, 0.99], [0.66, 0.99], [0.663, 0.99], [0.667, 0.99], [0.68, 0.99], [0.708, 0.995], [0.755, 0.995], [0.85, 1.0], [0.932, 1.0], [1.0, 1.0], [1.0, 1.0]], "pr": [[0.35, 0.33], [0.96, 0.565], [0.965, 0.5], [0.965, 0.494], [0.98, 0.419], [0.98, 0.359], [0.98, 0.343], [0.98, 0.342], [0.985, 0.335], [0.99, 0.336], [0.99, 0.334], [0.99, 0.334], [0.99, 0.333], [0.99, 0.332], [0.99, 0.331], [0.99, 0.327], [0.995, 0.305], [1.0, 0.282], [1.0, 0.264], [1.0, 0.25]], "p50": 9.41, "p95": 17.38, "substitution": {"n": 150, "precision": 25.5, "recall": 58.7, "tp": 88, "fp": 257, "fn": 62}}, "latency": {"n": 50, "p50": 4.26, "p95": 9.89}};
+    const modeLabels = { any: "Любая культура", declared: "Заявленная культура", baseline: "База до правок" };
+    let activeMode = "any";
+    let rocHoverPoints = [];
+    let prHoverPoints = [];
+    const fmtPct = (value) => value == null ? "—" : `${Number(value).toFixed(1)}%`;
+    const fmtNum = (value, digits = 3) => value == null ? "—" : Number(value).toFixed(digits);
+    const chartGeom = { w: 320, h: 200, pad: 28 };
+    const chartX = (value) => chartGeom.pad + value * (chartGeom.w - chartGeom.pad * 2);
+    const chartY = (value) => chartGeom.h - chartGeom.pad - value * (chartGeom.h - chartGeom.pad * 2);
+    const nearestCurvePoint = (svg, event, points) => {
+      if (!svg || !points.length) return null;
+      const rect = svg.getBoundingClientRect();
+      const px = ((event.clientX - rect.left) / rect.width) * chartGeom.w;
+      const py = ((event.clientY - rect.top) / rect.height) * chartGeom.h;
+      let best = points[0];
+      let bestDist = Infinity;
+      points.forEach((point) => {
+        const dx = chartX(point[0]) - px;
+        const dy = chartY(point[1]) - py;
+        const dist = dx * dx + dy * dy;
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = point;
+        }
+      });
+      return best;
+    };
+    const drawCurve = (svg, points, color, baseline, axisX, axisY) => {
+      if (!svg) return;
+      const { w, h } = chartGeom;
+      const line = points.map((point, index) => `${index ? "L" : "M"}${chartX(point[0]).toFixed(1)},${chartY(point[1]).toFixed(1)}`).join(" ");
+      const base = baseline
+        ? `<path d="M${chartX(0)},${chartY(0)} L${chartX(1)},${chartY(1)}" fill="none" stroke="#334155" stroke-dasharray="4 4" />`
+        : `<path d="M${chartX(0)},${chartY(0.25)} L${chartX(1)},${chartY(0.25)}" fill="none" stroke="#334155" stroke-dasharray="4 4" />`;
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${w}" height="${h}" fill="transparent"></rect>
+        <path d="M${chartX(0)},${chartY(0)} L${chartX(1)},${chartY(0)}" stroke="#1f2937" />
+        <path d="M${chartX(0)},${chartY(0)} L${chartX(0)},${chartY(1)}" stroke="#1f2937" />
+        ${base}
+        <path d="${line}" fill="none" stroke="${color}" stroke-width="2.2" />
+        <text x="${chartX(0)}" y="${h - 8}" fill="#64748b" font-size="10">0</text>
+        <text x="${chartX(1)}" y="${h - 8}" fill="#64748b" font-size="10" text-anchor="end">1</text>
+        <text x="6" y="${chartY(1) + 4}" fill="#64748b" font-size="10">1</text>
+        <text x="6" y="${chartY(0)}" fill="#64748b" font-size="10">0</text>
+        <text x="${w / 2}" y="${h - 8}" fill="#64748b" font-size="10" text-anchor="middle">${axisX}</text>
+        <text x="12" y="14" fill="#64748b" font-size="10">${axisY}</text>
+      `;
+    };
+    const renderBench = () => {
+      const data = BENCH[activeMode];
+      document.querySelectorAll(".bench-mode").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.mode === activeMode);
+      });
+      const note = document.getElementById("bench-mode-note");
+      if (note) note.textContent = `01.10.2025 · ${data.n} полей · ${modeLabels[activeMode]}`;
+      const rocNote = document.getElementById("bench-roc-note");
+      if (rocNote) {
+        if (activeMode === "any") {
+          rocNote.textContent = `ROC-AUC по risk score равен ${fmtNum(data.roc_auc_risk)}: 143 действующих поля получили RED из-за слабого пика или стресса, но не были названы пустырём. Поэтому ранжирование идёт по шансу вердикта «Посев не подтверждён / пустырь». Mann-Whitney AUC ${fmtNum(data.roc_auc)} согласуется с accuracy ${fmtPct(data.accuracy)}. Расчёт по risk score оставлен как диагностический.`;
+        } else if (activeMode === "declared") {
+          rocNote.textContent = `В заявленном режиме список likely_crops пустой, поэтому скор решения — гибрид вердикта «пустырь» и risk score. ROC-AUC ${fmtNum(data.roc_auc)} рядом с accuracy ${fmtPct(data.accuracy)}; по чистому risk score AUC ${fmtNum(data.roc_auc_risk)}.`;
+        } else {
+          rocNote.textContent = `До правок ядра ROC-AUC по скору решения ${fmtNum(data.roc_auc)}, по risk score ${fmtNum(data.roc_auc_risk)}. Accuracy ${fmtPct(data.accuracy)}, обнаружение пустырей ${fmtPct(data.fallow)}.`;
+        }
+      }
+      const declaredNote = document.getElementById("bench-declared-note");
+      if (declaredNote) declaredNote.classList.toggle("hidden", activeMode !== "declared");
+      const regionDetail = document.getElementById("region-detail");
+      if (regionDetail) regionDetail.textContent = "Нажмите регион, чтобы увидеть пашню и пустыри отдельно";
+      const rocHover = document.getElementById("roc-hover");
+      const prHover = document.getElementById("pr-hover");
+      if (rocHover) rocHover.textContent = "Наведите курсор на кривую";
+      if (prHover) prHover.textContent = "Наведите курсор на кривую";
+      const kpis = document.getElementById("bench-kpis");
+      if (kpis) {
+        const latency = BENCH.latency || {};
+        const cards = [
+          ["Accuracy", fmtPct(data.accuracy)],
+          ["ROC-AUC", fmtNum(data.roc_auc)],
+          ["PR-AUC", fmtNum(data.pr_auc)],
+          ["Валидные поля", fmtPct(data.valid_fields)],
+          ["Пустыри", fmtPct(data.fallow)],
+          ["P/R пустырей", `${fmtPct(data.precision_fallow)} / ${fmtPct(data.recall_fallow)}`],
+        ];
+        if (activeMode === "declared" && data.substitution) {
+          cards.push(["P/R подмены", `${fmtPct(data.substitution.precision)} / ${fmtPct(data.substitution.recall)}`]);
+        }
+        cards.push(["Latency 1 поток p50/p95", latency.p50 == null ? "—" : `${fmtNum(latency.p50, 2)} / ${fmtNum(latency.p95, 2)} с`]);
+        kpis.innerHTML = cards.map(([label, value]) => `
+          <div class="rounded-xl border border-white/5 bg-ink/50 px-3 py-2.5">
+            <p class="text-[10px] uppercase tracking-wide text-slate-400">${label}</p>
+            <p class="mt-1 font-mono text-lg font-semibold text-white">${value}</p>
+          </div>
+        `).join("");
+      }
+      const confusion = document.getElementById("bench-confusion");
+      if (confusion) {
+        const c = data.confusion;
+        confusion.innerHTML = `
+          <div class="rounded-lg bg-emerald-500/15 px-2 py-2 text-emerald-200">TN ${c.tn}<br /><span class="text-[10px] text-slate-400">пашня → пашня</span></div>
+          <div class="rounded-lg bg-rose-500/15 px-2 py-2 text-rose-200">FP ${c.fp}<br /><span class="text-[10px] text-slate-400">пашня → пустырь</span></div>
+          <div class="rounded-lg bg-rose-500/15 px-2 py-2 text-rose-200">FN ${c.fn}<br /><span class="text-[10px] text-slate-400">пустырь → пашня</span></div>
+          <div class="rounded-lg bg-emerald-500/15 px-2 py-2 text-emerald-200">TP ${c.tp}<br /><span class="text-[10px] text-slate-400">пустырь → пустырь</span></div>
+        `;
+      }
+      const status = document.getElementById("bench-status");
+      if (status) {
+        const active = data.status.active_crop;
+        const fallow = data.status.fallow_land;
+        const activeN = active.GREEN + active.YELLOW + active.RED;
+        const fallowN = fallow.GREEN + fallow.YELLOW + fallow.RED;
+        const bar = (row, total) => `
+          <div class="flex h-2 overflow-hidden rounded-full bg-slate-800">
+            <span class="bg-emerald-400" style="width:${(100 * row.GREEN / total).toFixed(1)}%"></span>
+            <span class="bg-amber-300" style="width:${(100 * row.YELLOW / total).toFixed(1)}%"></span>
+            <span class="bg-rose-400" style="width:${(100 * row.RED / total).toFixed(1)}%"></span>
+          </div>`;
+        status.innerHTML = `
+          <div>
+            <div class="mb-1 flex justify-between text-slate-400"><span>Пашня GREEN / YELLOW / RED</span><span class="font-mono">${active.GREEN} / ${active.YELLOW} / ${active.RED}</span></div>
+            ${bar(active, activeN)}
+          </div>
+          <div>
+            <div class="mb-1 flex justify-between text-slate-400"><span>Пустырь GREEN / YELLOW / RED</span><span class="font-mono">${fallow.GREEN} / ${fallow.YELLOW} / ${fallow.RED}</span></div>
+            ${bar(fallow, fallowN)}
+          </div>
+          <p class="pt-1 text-slate-500">ROC-AUC по risk score: ${fmtNum(data.roc_auc_risk)}. Семейство культуры: ${fmtPct(data.family)}. Пакетный p50: ${fmtNum(data.p50, 2)} с.</p>
+        `;
+      }
+      const rocLabel = document.getElementById("roc-auc-label");
+      const prLabel = document.getElementById("pr-auc-label");
+      if (rocLabel) rocLabel.textContent = `AUC ${fmtNum(data.roc_auc)}`;
+      if (prLabel) prLabel.textContent = `AUC ${fmtNum(data.pr_auc)}`;
+      rocHoverPoints = data.roc;
+      prHoverPoints = data.pr;
+      drawCurve(document.getElementById("roc-chart"), data.roc, "#fbbf24", true, "FPR", "TPR");
+      drawCurve(document.getElementById("pr-chart"), data.pr, "#34d399", false, "Recall", "Precision");
+      const regionRoot = document.getElementById("region-bars");
+      if (regionRoot) {
+        regionRoot.innerHTML = data.regions.map((row) => `
+          <button type="button" class="region-bar w-full text-left" data-region="${row.region}" data-active="${row.active_ok_pct}" data-fallow="${row.fallow_ok_pct}" data-n="${row.n}">
+            <div class="mb-0.5 flex justify-between gap-2 text-[11px] text-slate-400">
+              <span class="truncate">${row.region}</span>
+              <span class="font-mono text-slate-200">${fmtPct(row.accuracy_pct)}</span>
+            </div>
+            <div class="bench-track"><span style="width:${Math.max(row.accuracy_pct || 0, 1.5)}%"></span></div>
+          </button>
+        `).join("");
+      }
+    };
+    document.getElementById("bench-modes")?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-mode]");
+      if (!button) return;
+      activeMode = button.dataset.mode;
+      renderBench();
+    });
+    document.getElementById("region-bars")?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-region]");
+      const detail = document.getElementById("region-detail");
+      if (!button || !detail) return;
+      const fallow = button.dataset.fallow === "null" ? "нет пустырей в выборке" : `пустыри ${Number(button.dataset.fallow).toFixed(1)}%`;
+      const active = button.dataset.active === "null" ? "нет пашен в выборке" : `пашня ${Number(button.dataset.active).toFixed(1)}%`;
+      detail.textContent = `${button.dataset.region}: n=${button.dataset.n}, ${active}, ${fallow}`;
+    });
+    document.getElementById("roc-chart")?.addEventListener("mousemove", (event) => {
+      const hover = document.getElementById("roc-hover");
+      const point = nearestCurvePoint(event.currentTarget, event, rocHoverPoints);
+      if (!hover) return;
+      hover.textContent = point ? `FPR ${Number(point[0]).toFixed(3)} · TPR ${Number(point[1]).toFixed(3)}` : "Наведите курсор на кривую";
+    });
+    document.getElementById("pr-chart")?.addEventListener("mousemove", (event) => {
+      const hover = document.getElementById("pr-hover");
+      const point = nearestCurvePoint(event.currentTarget, event, prHoverPoints);
+      if (!hover) return;
+      hover.textContent = point ? `Recall ${Number(point[0]).toFixed(3)} · Precision ${Number(point[1]).toFixed(3)}` : "Наведите курсор на кривую";
+    });
+    document.getElementById("roc-chart")?.addEventListener("mouseleave", () => {
+      const hover = document.getElementById("roc-hover");
+      if (hover) hover.textContent = "Наведите курсор на кривую";
+    });
+    document.getElementById("pr-chart")?.addEventListener("mouseleave", () => {
+      const hover = document.getElementById("pr-hover");
+      if (hover) hover.textContent = "Наведите курсор на кривую";
+    });
+    renderBench();
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
