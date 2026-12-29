@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CropVerify — спутниковый антифрод-скоринг полей за 3 секунды</title>
-  <meta name="description" content="B2B Agro Anti-Fraud API: превентивный спутниковый скоринг залоговых полей и посевов по кадастровому номеру или GeoJSON. MVP v2, время отклика 0.7–3 сек." />
+  <title>CropVerify — спутниковая проверка полей за 3 секунды</title>
+  <meta name="description" content="Проверка залоговых полей и посевов по спутнику: кадастровый номер или файл с границами участка. Рабочий прототип, ответ за 0.7–3 секунды." />
   <meta name="theme-color" content="#0B1120" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1120'/%3E%3Cpath d='M16 4l10 4v8c0 6.2-4.1 10.7-10 12-5.9-1.3-10-5.8-10-12V8l10-4z' fill='%2310B981'/%3E%3Ccircle cx='16' cy='15' r='3.2' fill='%230B1120'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -124,6 +124,39 @@
     .region-bar {
       cursor: pointer;
     }
+    .term {
+      position: relative;
+      border-bottom: 1px dotted rgba(110, 231, 183, 0.8);
+      cursor: help;
+    }
+    .term::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 8px);
+      z-index: 80;
+      width: min(280px, 72vw);
+      padding: 8px 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0;
+      line-height: 1.45;
+      text-align: left;
+      text-transform: none;
+      white-space: normal;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+    .term:hover::after,
+    .term:focus::after {
+      opacity: 1;
+    }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .reveal, .card-hover, .btn-primary, .btn-ghost, .toast { transition: none; }
@@ -150,8 +183,8 @@
 
       <nav class="hidden items-center gap-7 text-sm text-slate-300 lg:flex" aria-label="Основное меню">
         <a href="#features" class="transition hover:text-white">Возможности</a>
-        <a href="#benchmark" class="transition hover:text-white">Бенчмарк</a>
-        <a href="#roadmap" class="transition hover:text-white">Дорожная карта (R&amp;D)</a>
+        <a href="#benchmark" class="transition hover:text-white">Проверка точности</a>
+        <a href="#roadmap" class="transition hover:text-white">Как это работает</a>
         <a href="#finance" class="transition hover:text-white">Потенциал урожая</a>
         <a href="#pricing" class="transition hover:text-white">Тарифы</a>
         <a href="#tech" class="transition hover:text-white">Технологии</a>
@@ -167,8 +200,8 @@
     <div id="mobile-menu" class="hidden border-t border-white/5 bg-ink/95 px-4 py-4 lg:hidden">
       <div class="flex flex-col gap-3 text-sm text-slate-300">
         <a href="#features" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Возможности</a>
-        <a href="#benchmark" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Бенчмарк</a>
-        <a href="#roadmap" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Дорожная карта (R&amp;D)</a>
+        <a href="#benchmark" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Проверка точности</a>
+        <a href="#roadmap" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Как это работает</a>
         <a href="#finance" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Потенциал урожая</a>
         <a href="#pricing" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Тарифы</a>
         <a href="#tech" class="rounded-lg px-2 py-2 hover:bg-white/5 hover:text-white">Технологии</a>
@@ -182,13 +215,13 @@
       <div class="reveal max-w-4xl">
         <div class="inline-flex max-w-full items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3 py-1.5 text-xs font-medium text-emerald-300 sm:text-sm">
           <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
-          <span>B2B Agro Anti-Fraud API • Текущий статус: MVP v2 (время отклика 0.7–3 сек)</span>
+          <span>Проверка полей для банков и поставщиков • рабочий прототип, ответ за 0,7–3 сек</span>
         </div>
         <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
-          Превентивный спутниковый скоринг залоговых полей и посевов за 3 секунды
+          Заранее проверяем по спутнику залоговые поля и посевы за 3 секунды
         </h1>
         <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg">
-          Проверяем реальность посевов, скрытый водный стресс и историю вегетации по кадастровому номеру или GeoJSON до отгрузки СЗР, семян и выдачи целевых кредитов. Заменяем дорогой выезд агронома за 25&nbsp;000&nbsp;₽ на мгновенный API-вердикт.
+          Смотрим, есть ли на поле настоящий посев, не сохнут ли растения и как поле менялось за сезон. Достаточно кадастрового номера или <span class="term" tabindex="0" data-tip="Файл с границами участка на карте. Его можно выгрузить из картографической программы или нарисовать контур поля.">файла с контуром</span> — до отгрузки семян, удобрений, <span class="term" tabindex="0" data-tip="Средства защиты растений: гербициды, фунгициды и другие препараты для посевов.">средств защиты растений</span> и выдачи кредита. Это замена выезда агронома за 25&nbsp;000&nbsp;₽: система сразу даёт понятный ответ по полю.
         </p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
           <a href="#blind-test" class="btn-primary inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-ink sm:text-base">Проверить 10 полей бесплатно (Слепой тест)</a>
@@ -196,16 +229,16 @@
         </div>
         <dl class="mt-8 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">
           <div class="min-w-0 rounded-xl border border-white/5 bg-card/70 px-3 py-3">
-            <dt class="text-[11px] uppercase tracking-wide text-slate-400">Отклик API</dt>
+            <dt class="text-[11px] uppercase tracking-wide text-slate-400">Время ответа</dt>
             <dd class="mt-1 truncate font-mono text-sm font-semibold text-white">0.7–3 сек</dd>
           </div>
           <div class="min-w-0 rounded-xl border border-white/5 bg-card/70 px-3 py-3">
-            <dt class="text-[11px] uppercase tracking-wide text-slate-400">Вход</dt>
-            <dd class="mt-1 truncate font-mono text-sm font-semibold text-white">кадастр/GeoJSON</dd>
+            <dt class="text-[11px] uppercase tracking-wide text-slate-400">Что нужно прислать</dt>
+            <dd class="mt-1 truncate font-mono text-sm font-semibold text-white">кадастр / контур</dd>
           </div>
           <div class="min-w-0 rounded-xl border border-white/5 bg-card/70 px-3 py-3">
             <dt class="text-[11px] uppercase tracking-wide text-slate-400">Статус</dt>
-            <dd class="mt-1 truncate font-mono text-sm font-semibold text-accent">MVP v2</dd>
+            <dd class="mt-1 truncate font-mono text-sm font-semibold text-accent">рабочий прототип</dd>
           </div>
         </dl>
       </div>
@@ -219,42 +252,42 @@
               <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
               <span class="ml-2 truncate rounded-md bg-white/5 px-2 py-1 font-mono text-[11px] text-slate-400">app.cropverify.ru / scoring</span>
             </div>
-            <img id="hero-fallback" src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и вердикт скоринга" class="demo-video hidden" />
-            <video id="hero-video" class="demo-video" autoplay muted loop playsinline poster="landing.png" aria-label="Демонстрация рабочего интерфейса CropVerify: спутниковая карта участка и вердикт скоринга">
+            <img id="hero-fallback" src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и ответ по полю" class="demo-video hidden" />
+            <video id="hero-video" class="demo-video" autoplay muted loop playsinline poster="landing.png" aria-label="Демонстрация рабочего интерфейса CropVerify: спутниковая карта участка и ответ по полю">
               <source src="landing.mp4?v=3" type="video/mp4" />
-              <img src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и вердикт скоринга" class="demo-video" />
+              <img src="landing.png" alt="Рабочий интерфейс CropVerify: спутниковая карта участка и ответ по полю" class="demo-video" />
             </video>
           </div>
           <div class="mt-4 flex flex-wrap gap-2">
             <span class="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur">Спутниковая карта участка</span>
-            <span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-amber-200 shadow-lg backdrop-blur">Вердикт скоринга</span>
-            <span class="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur">Время API: 0.7–3 сек</span>
+            <span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-amber-200 shadow-lg backdrop-blur">Ответ по полю</span>
+            <span class="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur">Ответ за 0.7–3 сек</span>
           </div>
         </div>
 
         <aside class="scroll-mt-24 rounded-2xl border border-white/10 bg-card p-4 shadow-glow sm:p-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">OSM ретро-тест · сезон 2025</p>
-              <h2 class="mt-1 text-lg font-semibold text-white">Бенчмарк на 800 контурах</h2>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Проверка на прошлых полях · сезон 2025</p>
+              <h2 class="mt-1 text-lg font-semibold text-white">800 участков с известным исходом</h2>
             </div>
             <span class="rounded-full border border-white/10 bg-ink/60 px-2.5 py-1 font-mono text-[11px] text-slate-300">01.10.2025 · любая</span>
           </div>
           <p class="mt-3 text-xs leading-relaxed text-slate-400">
-            600 пашен и 200 залежей без лугов. Решение «пустырь» — семейство «Посев не подтверждён / пустырь».
-            ROC-AUC считается по шансу этого вердикта, а не по общему risk score светофора.
+            600 настоящих пашен и 200 заброшенных участков без лугов. Система должна отличить посев от пустыря.
+            <span class="term" tabindex="0" data-tip="Число от 0,5 до 1. Чем ближе к 1, тем лучше система ставит рискованные поля выше спокойных.">Отделение риска</span> считается по шансу ответа «посев не подтверждён», а не по общему баллу светофора.
           </p>
           <div class="mt-4 grid grid-cols-2 gap-2">
             <div class="rounded-xl border border-white/5 bg-ink/50 px-3 py-2.5">
-              <p class="text-[10px] uppercase tracking-wide text-slate-400">Accuracy</p>
+              <p class="text-[10px] uppercase tracking-wide text-slate-400">Верные ответы</p>
               <p class="mt-1 font-mono text-xl font-semibold text-white">96.0%</p>
             </div>
             <div class="rounded-xl border border-white/5 bg-ink/50 px-3 py-2.5">
-              <p class="text-[10px] uppercase tracking-wide text-slate-400">ROC-AUC</p>
+              <p class="text-[10px] uppercase tracking-wide text-slate-400">Отделение риска</p>
               <p class="mt-1 font-mono text-xl font-semibold text-emerald-300">0.984</p>
             </div>
             <div class="rounded-xl border border-white/5 bg-ink/50 px-3 py-2.5">
-              <p class="text-[10px] uppercase tracking-wide text-slate-400">Валидные поля</p>
+              <p class="text-[10px] uppercase tracking-wide text-slate-400">Поля с ответом</p>
               <p class="mt-1 font-mono text-xl font-semibold text-white">96.0%</p>
             </div>
             <div class="rounded-xl border border-white/5 bg-ink/50 px-3 py-2.5">
@@ -262,18 +295,20 @@
               <p class="mt-1 font-mono text-xl font-semibold text-white">96.0%</p>
             </div>
           </div>
-          <a href="#benchmark" class="btn-ghost mt-4 inline-flex w-full items-center justify-center rounded-xl border border-white/10 bg-ink/50 px-4 py-2.5 text-sm font-semibold text-white">Открыть интерактивный дашборд</a>
+          <a href="#benchmark" class="btn-ghost mt-4 inline-flex w-full items-center justify-center rounded-xl border border-white/10 bg-ink/50 px-4 py-2.5 text-sm font-semibold text-white">Открыть подробную проверку</a>
         </aside>
       </div>
     </section>
 
     <section id="benchmark" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
       <div class="reveal max-w-3xl">
-        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Полный цикл вегетации 2025</p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Интерактивный бенчмарк скоринга</h2>
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Проверка на известных полях</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Проверка точности на известных полях</h2>
         <p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
-          Переключайте режим проверки, наводите курсор на ROC/PR-кривые и смотрите accuracy по регионам.
-          Положительный класс — пустырь. Дата проверки 1 октября 2025, окно 180 дней.
+          Переключайте режим проверки, наводите курсор на графики качества и смотрите долю верных ответов.
+          В режиме «любая культура» система ищет пустырь среди 800 полей сезона 2025.
+          В режиме «заявленная культура» на 250 полях с известной культурой проверяем, не подменили ли посев в документах.
+          Подчёркнутые слова можно навести курсором: появится простое пояснение.
         </p>
       </div>
 
@@ -282,7 +317,7 @@
           <div id="bench-modes" class="flex flex-wrap gap-2">
             <button type="button" data-mode="any" class="bench-mode rounded-xl border border-accent/40 bg-accent/15 px-3 py-2 text-xs font-semibold text-emerald-200">Любая культура</button>
             <button type="button" data-mode="declared" class="bench-mode rounded-xl border border-white/10 bg-ink/50 px-3 py-2 text-xs font-semibold text-slate-300">Заявленная культура</button>
-            <button type="button" data-mode="baseline" class="bench-mode rounded-xl border border-white/10 bg-ink/50 px-3 py-2 text-xs font-semibold text-slate-300">База до правок</button>
+            <button type="button" data-mode="baseline" class="bench-mode rounded-xl border border-white/10 bg-ink/50 px-3 py-2 text-xs font-semibold text-slate-300">Как было до правок</button>
           </div>
           <p id="bench-mode-note" class="font-mono text-[11px] text-slate-400">01.10.2025 · 800 полей</p>
         </div>
@@ -291,11 +326,11 @@
 
         <div class="mt-5 grid gap-4 lg:grid-cols-2">
           <div class="rounded-xl border border-white/5 bg-ink/40 p-4">
-            <p class="text-[11px] font-semibold text-slate-300">Матрица ошибок</p>
+            <p class="text-[11px] font-semibold text-slate-300">Где система права и где ошиблась</p>
             <div id="bench-confusion" class="mt-3 grid grid-cols-2 gap-1.5 text-center font-mono text-xs"></div>
           </div>
           <div class="rounded-xl border border-white/5 bg-ink/40 p-4">
-            <p class="text-[11px] font-semibold text-slate-300">Светофор и служебные метрики</p>
+            <p class="text-[11px] font-semibold text-slate-300">Светофор: зелёный, жёлтый, красный</p>
             <div id="bench-status" class="mt-3 space-y-2 text-[11px]"></div>
           </div>
         </div>
@@ -303,36 +338,36 @@
         <div class="mt-4 grid gap-4 lg:grid-cols-2">
           <div class="rounded-xl border border-white/5 bg-ink/40 p-4">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-semibold text-slate-300">ROC-кривая</p>
+              <p class="text-[11px] font-semibold text-slate-300"><span class="term" tabindex="0" data-tip="График показывает, насколько хорошо система отделяет проблемные поля от нормальных. Чем выше линия, тем лучше.">График отделения риска</span></p>
               <p id="roc-auc-label" class="font-mono text-[11px] text-amber-200"></p>
             </div>
-            <svg id="roc-chart" class="bench-chart mt-2" viewBox="0 0 320 200" role="img" aria-label="ROC-кривая бенчмарка"></svg>
+            <svg id="roc-chart" class="bench-chart mt-2" viewBox="0 0 320 200" role="img" aria-label="График отделения риска"></svg>
             <p id="roc-hover" class="mt-1 font-mono text-[11px] text-slate-400">Наведите курсор на кривую</p>
           </div>
           <div class="rounded-xl border border-white/5 bg-ink/40 p-4">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-semibold text-slate-300">PR-кривая</p>
+              <p class="text-[11px] font-semibold text-slate-300"><span class="term" tabindex="0" data-tip="График показывает, сколько найденных тревог оказались правдой и какую долю реальных проблем система поймала.">График точности тревог</span></p>
               <p id="pr-auc-label" class="font-mono text-[11px] text-amber-200"></p>
             </div>
-            <svg id="pr-chart" class="bench-chart mt-2" viewBox="0 0 320 200" role="img" aria-label="PR-кривая бенчмарка"></svg>
+            <svg id="pr-chart" class="bench-chart mt-2" viewBox="0 0 320 200" role="img" aria-label="График точности тревог"></svg>
             <p id="pr-hover" class="mt-1 font-mono text-[11px] text-slate-400">Наведите курсор на кривую</p>
           </div>
         </div>
 
         <div class="mt-4 rounded-xl border border-white/5 bg-ink/40 p-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-[11px] font-semibold text-slate-300">Accuracy по регионам</p>
+            <p id="region-title" class="text-[11px] font-semibold text-slate-300">Доля верных ответов по регионам</p>
             <p id="region-detail" class="text-[11px] text-slate-400">Нажмите регион, чтобы увидеть пашню и пустыри отдельно</p>
           </div>
           <div id="region-bars" class="mt-3 space-y-1.5"></div>
         </div>
 
         <p id="bench-roc-note" class="mt-4 text-xs leading-relaxed text-slate-500">
-          ROC-AUC по risk score для режима «любая культура» равен 0.786: 143 действующих поля получили RED из‑за слабого пика или стресса, но не были названы пустырём.
-          Поэтому ранжирование идёт по шансу вердикта «Посев не подтверждён / пустырь». Старый расчёт по risk score оставлен как диагностический.
+          Если смотреть только общий балл риска, качество 0.786: 143 живых поля получили красный сигнал из‑за слабого роста или засухи, но система не назвала их пустырём.
+          Поэтому для этой проверки важнее шанс ответа «посев не подтверждён / пустырь». Старый расчёт по общему баллу оставлен как справка.
         </p>
         <p id="bench-declared-note" class="mt-2 hidden text-xs leading-relaxed text-amber-200/80">
-          В режиме заявленной культуры OSM почти не содержит тегов культуры, поэтому пшеница и подсолнечник назначены синтетически, а 25% пашен получили подмену. Accuracy 74.1% и слабая детекция подмены показаны как есть.
+          В режиме заявленной культуры проверка идёт на 250 полях с известной культурой. У 25% полей культуру в заявке подменили на другое семейство. Система должна пропустить честные поля и поймать подмену.
         </p>
       </div>
     </section>
@@ -341,69 +376,69 @@
       <div class="reveal max-w-3xl">
         <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Риски кредитора</p>
         <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Какие риски кредитора мы закрываем</h2>
-        <p class="mt-4 text-slate-300">Честный статус по каждому контуру: что уже работает в MVP v2 и что появится в релизе 2027 в рамках грантового R&amp;D.</p>
+        <p class="mt-4 text-slate-300">Честный статус по каждому участку: что уже работает в прототипе и что появится в 2027 году.</p>
       </div>
       <div class="mt-10 grid gap-5 md:grid-cols-2">
         <article class="card-hover reveal rounded-2xl border border-white/8 bg-card p-6">
-          <span class="inline-flex rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">Работает в MVP</span>
-          <h3 class="mt-4 text-xl font-semibold text-white">Фрод с пустырями и заброшенными землями</h3>
-          <p class="mt-3 leading-relaxed text-slate-300">Проверка сезонного пика вегетации за 140 дней и оценка доли открытого грунта внутри контура (с внутренним буфером 18&nbsp;м от лесополос).</p>
+          <span class="inline-flex rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">Уже работает</span>
+          <h3 class="mt-4 text-xl font-semibold text-white">Пустыри и заброшенные земли под видом посева</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">Смотрим, был ли на поле пик роста за последние 140 дней и сколько внутри участка голой земли. Край у лесополосы отступаем на 18&nbsp;м, чтобы деревья не портили оценку.</p>
         </article>
         <article class="card-hover reveal rounded-2xl border border-white/8 bg-card p-6">
-          <span class="inline-flex rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">Работает в MVP</span>
+          <span class="inline-flex rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">Уже работает</span>
           <h3 class="mt-4 text-xl font-semibold text-white">Подмена культур в документах</h3>
-          <p class="mt-3 leading-relaxed text-slate-300">Сверка фактической фенологии поля с заявленной культурой (отличаем озимую пшеницу в фазе уборки от пропашных культур в июле).</p>
+          <p class="mt-3 leading-relaxed text-slate-300">Сверяем, как поле росло по месяцам, с культурой из документов. Например, в июле отличаем уже убранную озимую пшеницу от кукурузы или подсолнечника, которые ещё зелёные.</p>
         </article>
         <article class="card-hover reveal rounded-2xl border border-white/8 bg-card p-6">
-          <span class="inline-flex rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">Работает в MVP</span>
+          <span class="inline-flex rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">Уже работает</span>
           <h3 class="mt-4 text-xl font-semibold text-white">Скрытая засуха и гибель всходов</h3>
-          <p class="mt-3 leading-relaxed text-slate-300">Индекс влажности листа <span class="font-mono text-emerald-300">NDMI</span> + локальный бенчмаркинг с соседними хозяйствами в радиусе 1,5&nbsp;км и агрометеоданными (60 дней) + протокол Fail-Safe при облачности.</p>
+          <p class="mt-3 leading-relaxed text-slate-300">Оцениваем <span class="term" tabindex="0" data-tip="Спутник видит, хватает ли растениям влаги в листьях. Сухие посевы выглядят иначе, чем просто менее зелёные.">влажность листьев</span>, сравниваем поле с соседями в радиусе 1,5&nbsp;км и смотрим погоду за 60 дней. Если снимок закрыт облаками, система не выдумывает ответ, а прямо пишет, что данных мало.</p>
         </article>
         <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
           <span class="inline-flex rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-400/30">В разработке • Релиз 2027</span>
-          <h3 class="mt-4 text-xl font-semibold text-white">Защита от двойных залогов (PostGIS)</h3>
-          <p class="mt-3 leading-relaxed text-slate-300">Обезличенная кросс-проверка геометрии участков (<span class="font-mono text-amber-200">ST_Intersects</span>) между участниками сети, чтобы заёмщик не мог заложить один урожай двум кредиторам сразу.</p>
+          <h3 class="mt-4 text-xl font-semibold text-white">Защита от двойных залогов</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">Сверяем границы участков между участниками сети без имён и ИНН, чтобы один и тот же урожай нельзя было заложить двум кредиторам сразу.</p>
         </article>
       </div>
     </section>
 
     <section id="roadmap" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
       <div class="reveal max-w-3xl">
-        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Алгоритм и R&amp;D</p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Как работает алгоритм и дорожная карта разработки (R&amp;D)</h2>
-        <p class="mt-4 text-slate-300">Текущее ядро уже доступно для пилотов. Модули 2027 года создаются в рамках грантового контура и подключаются к тарифам по мере релиза.</p>
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Как устроена проверка</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Как система принимает решение и что появится дальше</h2>
+        <p class="mt-4 text-slate-300">Текущая проверка уже доступна для пилотов. Модули 2027 года подключаются к тарифам по мере готовности.</p>
       </div>
 
       <div class="mt-10 grid gap-6 lg:grid-cols-2">
         <div class="reveal rounded-2xl border border-accent/20 bg-card p-6 sm:p-8">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="text-xl font-semibold text-white">Текущее ядро</h3>
-            <span class="rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">MVP v2 — доступно для пилотов сейчас</span>
+            <span class="rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-accent/30">Рабочий прототип — можно пробовать сейчас</span>
           </div>
           <ol class="mt-6 space-y-4">
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">01</span>
-              <p class="text-slate-300">Контур по кадастровому номеру из публичной карты Росреестра или по GeoJSON; репроекция в UTM и внутренний буфер 18&nbsp;м от лесополос.</p>
+              <p class="text-slate-300">Берём границы поля по кадастровому номеру с публичной карты Росреестра или из файла с контуром. Край участка чуть сжимаем на 18&nbsp;м, чтобы лесополоса не смешивалась с посевом.</p>
             </li>
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">02</span>
-              <p class="text-slate-300">Оконное чтение COG Sentinel-2 (<span class="font-mono text-emerald-200">HTTP Range</span>): сначала маска <span class="font-mono text-emerald-200">SCL</span>, затем каналы только у наименее облачных сцен за 180 дней.</p>
+              <p class="text-slate-300">Скачиваем не весь снимок <span class="term" tabindex="0" data-tip="Европейский спутник, который регулярно фотографирует землю. По его снимкам видно, зелёное поле или голое.">Sentinel-2</span>, а только кусок над полем. Сначала отбрасываем облака, снег и тень, потом берём самые чистые снимки за 180 дней.</p>
             </li>
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">03</span>
-              <p class="text-slate-300">Индексы <span class="font-mono text-emerald-200">NDVI</span>, <span class="font-mono text-emerald-200">NDMI</span>, <span class="font-mono text-emerald-200">SAVI</span> и доля открытого грунта внутри сжатого контура.</p>
+              <p class="text-slate-300">Считаем, насколько поле зелёное, хватает ли листьям влаги и сколько внутри участка голой земли. Для редких всходов отдельно учитываем цвет почвы, чтобы она не маскировалась под посев.</p>
             </li>
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">04</span>
-              <p class="text-slate-300">Сезонная кривая NDVI: пик, набор биомассы за ~35 дней, спад после уборки и весенний полог — чтобы отличить культурный посев от заросшего пустыря.</p>
+              <p class="text-slate-300">Строим историю зелёности поля: когда был пик роста, как быстро набиралась масса, была ли уборка и зеленело ли поле весной. Так культурный посев отличается от заросшего пустыря.</p>
             </li>
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">05</span>
-              <p class="text-slate-300">Три агроклиматические зоны со сдвигом фенологии и сверка с заявленной культурой; в режиме «любая» — семейство культуры по форме сезона.</p>
+              <p class="text-slate-300">Учитываем три климатические зоны: на севере культуры развиваются позже. Если культура указана, сверяем её с календарём роста. Если нет — определяем семейство: озимые, ранние яровые или поздние пропашные.</p>
             </li>
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-xs font-semibold text-emerald-300">06</span>
-              <p class="text-slate-300">Сравниваем поле с соседними хозяйствами в радиусе 1,5–2&nbsp;км и с погодой <span class="font-mono text-emerald-200">Open-Meteo</span> за 60 дней: осадки и активные температуры.</p>
+              <p class="text-slate-300">Сравниваем поле с соседними хозяйствами в радиусе 1,5–2&nbsp;км и с открытым архивом погоды за 60 дней: сколько было дождей и тепла.</p>
             </li>
           </ol>
         </div>
@@ -411,20 +446,20 @@
         <div class="reveal rounded-2xl border border-amber-400/20 bg-card p-6 sm:p-8">
           <div class="flex items-center justify-between gap-3">
             <h3 class="text-xl font-semibold text-white">Модули в разработке</h3>
-            <span class="rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-400/30">Релиз 2027 в рамках гранта ФСИ</span>
+            <span class="rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-400/30">Релиз 2027</span>
           </div>
           <ol class="mt-6 space-y-5">
             <li class="rounded-xl border border-white/5 bg-ink/40 p-4">
-              <p class="font-semibold text-white">1. Всепогодный радарный контур Sentinel-1 (SAR)</p>
-              <p class="mt-2 text-sm leading-relaxed text-slate-300">Оценка структуры посевов и влажности почвы сквозь сплошную облачность.</p>
+              <p class="font-semibold text-white">1. Радарный снимок в любую погоду</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-300">Спутник <span class="term" tabindex="0" data-tip="Sentinel-1: радарный спутник. Он видит поле даже сквозь облака, когда обычный снимок бесполезен.">Sentinel-1</span> видит поле сквозь облака и помогает оценить густоту посева и влажность почвы.</p>
             </li>
             <li class="rounded-xl border border-white/5 bg-ink/40 p-4">
-              <p class="font-semibold text-white">2. ML-модель скоринга (CatBoost + SHAP)</p>
-              <p class="mt-2 text-sm leading-relaxed text-slate-300">Расчёт вероятности кредитного дефолта по состоянию посевов и истории вегетации поля.</p>
+              <p class="font-semibold text-white">2. Модель кредитного риска</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-300">По состоянию посевов и истории поля система оценит вероятность, что заёмщик не вернёт кредит, и покажет, какие признаки на это повлияли.</p>
             </li>
             <li class="rounded-xl border border-white/5 bg-ink/40 p-4">
-              <p class="font-semibold text-white">3. База двойных залогов (PostGIS) и триггерный автомониторинг посевов</p>
-              <p class="mt-2 text-sm leading-relaxed text-slate-300">Кросс-проверка геометрии участков и Telegram-алерты каждые 14 дней.</p>
+              <p class="font-semibold text-white">3. База двойных залогов и регулярная проверка посевов</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-300">Сверка границ участков и сообщения в Telegram каждые 14 дней, если поле начало портиться.</p>
             </li>
             <li class="rounded-xl border border-white/5 bg-ink/40 p-4">
               <p class="font-semibold text-white">4. Оценка денежного потенциала урожая и безопасного лимита</p>
@@ -437,9 +472,9 @@
 
     <section id="finance" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
       <div class="reveal max-w-3xl">
-        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-amber-300">План R&amp;D · Релиз 2027</p>
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-amber-300">План разработки · 2027 год</p>
         <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Как будет работать оценка денежного потенциала урожая и безопасного лимита</h2>
-        <p class="mt-4 text-slate-300">Это план модуля на 2027 год в рамках грантового контура. Модуль переводит состояние посевов в рубли, чтобы кредитор видел, хватит ли фермеру денег от будущего урожая расплатиться по долгам. В текущем MVP v2 этот расчёт не выполняется: пилоты получают спутниковый вердикт по полю. После релиза модуль войдёт в тариф «Премиум».</p>
+        <p class="mt-4 text-slate-300">Это план модуля на 2027 год. Он переведёт состояние посевов в рубли, чтобы кредитор видел, хватит ли фермеру денег от будущего урожая расплатиться по долгам. Сейчас прототип этого не считает: пилоты получают спутниковый ответ по полю. После запуска модуль войдёт в тариф «Премиум».</p>
         <span class="mt-4 inline-flex rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-400/30">В разработке • Релиз 2027</span>
       </div>
 
@@ -447,7 +482,7 @@
         <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
           <p class="font-mono text-xs font-semibold text-amber-200">Шаг 1 · 2027</p>
           <h3 class="mt-3 text-xl font-semibold text-white">Расчёт реальной выручки с урожая по спутнику</h3>
-          <p class="mt-3 leading-relaxed text-slate-300">Система распознает культуры на всех участках заёмщика и оценит состояние биомассы по <span class="font-mono text-amber-100">NDVI / NDMI</span>. Ожидаемая выручка считается по формуле:</p>
+          <p class="mt-3 leading-relaxed text-slate-300">Система распознает культуры на всех участках заёмщика и оценит, насколько посевы зелёные и обеспечены влагой. Ожидаемая выручка считается по формуле:</p>
           <p class="mt-3 rounded-xl border border-white/5 bg-ink/50 px-3 py-3 font-mono text-xs leading-relaxed text-amber-100 sm:text-sm">Σ (Площадьᵢ × Прогноз урожайностиᵢ × Рыночная ценаᵢ)</p>
           <p class="mt-3 text-sm leading-relaxed text-slate-400">Так кредитор увидит, сколько рублей может дать будущий урожай, исходя из фактического состояния посевов.</p>
         </article>
@@ -455,7 +490,7 @@
         <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
           <p class="font-mono text-xs font-semibold text-amber-200">Шаг 2 · 2027</p>
           <h3 class="mt-3 text-xl font-semibold text-white">Нормативная себестоимость и маржа хозяйства</h3>
-          <p class="mt-3 leading-relaxed text-slate-300">По региональным технологическим картам Минсельхоза из выручки будут вычитаться обязательные прямые затраты на 1 гектар: семена, удобрения, СЗР, ГСМ, амортизация.</p>
+          <p class="mt-3 leading-relaxed text-slate-300">По региональным технологическим картам Минсельхоза из выручки будут вычитаться обязательные прямые затраты на 1 гектар: семена, удобрения, средства защиты растений, топливо и износ техники.</p>
           <p class="mt-3 text-sm leading-relaxed text-slate-400">На выходе — расчётная полевая маржа: сколько живых денег может остаться у хозяйства после сбора урожая.</p>
         </article>
 
@@ -467,8 +502,8 @@
 
         <article class="card-hover reveal rounded-2xl border border-amber-400/20 bg-card p-6">
           <p class="font-mono text-xs font-semibold text-amber-200">Шаг 4 · 2027</p>
-          <h3 class="mt-3 text-xl font-semibold text-white">Безопасный кредитный лимит (Safe Credit Limit)</h3>
-          <p class="mt-3 leading-relaxed text-slate-300">Модель CatBoost сведёт денежный потенциал урожая и долговую нагрузку в рекомендацию для кредитора: хватит ли фермеру денег от будущего урожая, чтобы расплатиться.</p>
+          <h3 class="mt-3 text-xl font-semibold text-white">Безопасный кредитный лимит</h3>
+          <p class="mt-3 leading-relaxed text-slate-300">Модель сведёт деньги от будущего урожая и долги хозяйства в рекомендацию для кредитора: хватит ли фермеру урожая, чтобы расплатиться.</p>
           <ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-300">
             <li>Если спутник подтверждает высокую маржу с поля и расчётной выручки хватает на погашение долгов — система сможет рекомендовать товарный кредит.</li>
             <li>Если запрошенный кредит вместе с текущими долгами превышает расчётную маржу с поля — система поставит красный флаг и рассчитает безопасный порог отгрузки.</li>
@@ -479,40 +514,40 @@
 
     <section id="tech" class="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
       <div class="reveal max-w-3xl">
-        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Стек</p>
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Источники</p>
         <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Технологии</h2>
-        <p class="mt-4 text-slate-300">Контур, на котором уже считается вердикт MVP v2, и источники данных, которые кредитор может проверить в отчёте.</p>
+        <p class="mt-4 text-slate-300">На чём уже считается ответ прототипа и какие источники кредитор может проверить в отчёте. Подчёркнутые слова поясняются при наведении.</p>
       </div>
       <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
-          <p class="font-mono text-xs text-accent">GEO</p>
-          <h3 class="mt-2 font-semibold text-white">Кадастр / GeoJSON</h3>
-          <p class="mt-2 text-sm text-slate-300">Контур из публичной карты Росреестра или загруженного файла, репроекция в UTM и внутренний буфер 18&nbsp;м.</p>
+          <p class="font-mono text-xs text-accent">Карта</p>
+          <h3 class="mt-2 font-semibold text-white">Кадастр или файл с контуром</h3>
+          <p class="mt-2 text-sm text-slate-300">Границы поля с публичной карты Росреестра или из загруженного файла. Край участка сжимаем на 18&nbsp;м, чтобы не захватывать лесополосу.</p>
         </div>
         <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
-          <p class="font-mono text-xs text-accent">DATA</p>
-          <h3 class="mt-2 font-semibold text-white">Sentinel-2 COG</h3>
-          <p class="mt-2 text-sm text-slate-300">Оконное чтение за 180 дней: сначала маска облаков SCL, затем каналы только у наименее облачных сцен.</p>
+          <p class="font-mono text-xs text-accent">Снимки</p>
+          <h3 class="mt-2 font-semibold text-white">Снимки <span class="term" tabindex="0" data-tip="Sentinel-2: европейский спутник, который регулярно фотографирует землю. По его снимкам видно, зелёное поле или голое.">Sentinel-2</span></h3>
+          <p class="mt-2 text-sm text-slate-300">За 180 дней берём только кусок снимка над полем. Сначала убираем облака, снег и тень, потом оставляем самые чистые даты.</p>
         </div>
         <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
-          <p class="font-mono text-xs text-accent">INDEX</p>
-          <h3 class="mt-2 font-semibold text-white">NDVI · NDMI · SAVI</h3>
-          <p class="mt-2 text-sm text-slate-300">Вегетация, влажность листа, почвенно-скорректированный индекс и доля открытого грунта внутри контура.</p>
+          <p class="font-mono text-xs text-accent">Оценка</p>
+          <h3 class="mt-2 font-semibold text-white">Зелёность, влага и голая земля</h3>
+          <p class="mt-2 text-sm text-slate-300"><span class="term" tabindex="0" data-tip="NDVI: спутниковая оценка зелёности. Чем выше, тем гуще и живее посев.">Зелёность посева</span>, <span class="term" tabindex="0" data-tip="NDMI: оценка влаги в листьях. Помогает увидеть засуху, даже если поле ещё выглядит зелёным.">влажность листьев</span>, поправка на цвет почвы у редких всходов и доля открытого грунта внутри участка.</p>
         </div>
         <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
-          <p class="font-mono text-xs text-accent">CURVE</p>
-          <h3 class="mt-2 font-semibold text-white">Сезонная кривая NDVI</h3>
-          <p class="mt-2 text-sm text-slate-300">Пик сезона, набор биомассы за ~35 дней, спад после уборки и весенний полог — чтобы отличить посев от пустыря.</p>
+          <p class="font-mono text-xs text-accent">Сезон</p>
+          <h3 class="mt-2 font-semibold text-white">История роста за сезон</h3>
+          <p class="mt-2 text-sm text-slate-300">Пик сезона, набор зелёной массы примерно за 35 дней, спад после уборки и весенняя зелень — чтобы отличить посев от пустыря.</p>
         </div>
         <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
-          <p class="font-mono text-xs text-accent">ZONE</p>
+          <p class="font-mono text-xs text-accent">Климат</p>
           <h3 class="mt-2 font-semibold text-white">Зоны и культуры</h3>
-          <p class="mt-2 text-sm text-slate-300">Три агроклиматические зоны со сдвигом фенологии, сверка с заявленной культурой и семейство культуры в режиме «любая».</p>
+          <p class="mt-2 text-sm text-slate-300">Три климатические зоны: на севере рост начинается позже. Сверка с заявленной культурой и определение семейства, если культура не указана.</p>
         </div>
         <div class="card-hover reveal rounded-2xl border border-white/8 bg-card p-5">
-          <p class="font-mono text-xs text-accent">METEO</p>
-          <h3 class="mt-2 font-semibold text-white">Open-Meteo и соседи</h3>
-          <p class="mt-2 text-sm text-slate-300">Осадки и активные температуры за 60 дней плюс сравнение с соседними хозяйствами в радиусе 1,5–2&nbsp;км.</p>
+          <p class="font-mono text-xs text-accent">Погода</p>
+          <h3 class="mt-2 font-semibold text-white">Погода и соседние поля</h3>
+          <p class="mt-2 text-sm text-slate-300">Дожди и тепло за 60 дней плюс сравнение с соседними хозяйствами в радиусе 1,5–2&nbsp;км.</p>
         </div>
       </div>
     </section>
@@ -533,9 +568,9 @@
           <p class="mt-4 text-sm font-medium text-emerald-300">до 30&nbsp;000&nbsp;га</p>
           <p class="mt-1 text-sm text-slate-300">Бонус: неограниченное количество контрагентов (ИНН)</p>
           <ul class="mt-5 flex-1 space-y-2 text-sm text-slate-300">
-            <li>Экспресс-скоринг перед отгрузкой</li>
-            <li>ИНН + спутник Sentinel-2 + метео</li>
-            <li>Пик вегетации за 140 дней</li>
+            <li>Быстрая проверка перед отгрузкой</li>
+            <li>ИНН + спутник <span class="term" tabindex="0" data-tip="Sentinel-2: европейский спутник, который регулярно фотографирует землю. По его снимкам видно, зелёное поле или голое.">Sentinel-2</span> + погода</li>
+            <li>Пик роста посева за 140 дней</li>
           </ul>
           <a href="#blind-test" class="btn-ghost mt-6 inline-flex justify-center rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-white">Запросить пилот</a>
         </article>
@@ -550,8 +585,8 @@
           <p class="mt-1 text-sm text-slate-300">Бонус: неограниченное количество контрагентов (ИНН)</p>
           <ul class="mt-5 flex-1 space-y-2 text-sm text-slate-300">
             <li>Всё из «Старта»</li>
-            <li>Ретро-аудит полей за 5 лет</li>
-            <li>База двойных залогов PostGIS <span class="text-amber-200">(по мере запуска модуля в 2027&nbsp;г.)</span></li>
+            <li><span class="term" tabindex="0" data-tip="Проверка по архивным спутниковым снимкам: как поле выглядело в прошлые сезоны.">Проверка прошлых сезонов</span> за 5 лет</li>
+            <li>База двойных залогов <span class="text-amber-200">(по мере запуска модуля в 2027&nbsp;г.)</span></li>
           </ul>
           <a href="#blind-test" class="btn-primary mt-6 inline-flex justify-center rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-ink">Выбрать Бизнес</a>
         </article>
@@ -566,23 +601,23 @@
           <ul class="mt-5 flex-1 space-y-2 text-sm text-slate-300">
             <li>Всё из «Бизнеса»</li>
             <li>Оценка денежного потенциала урожая и безопасного лимита <span class="text-amber-200">(план релиза 2027&nbsp;г.)</span></li>
-            <li>Всепогодный радар Sentinel-1 <span class="text-amber-200">(модуль в разработке, релиз 2027&nbsp;г.)</span></li>
-            <li>Автомониторинг и Telegram-алерты <span class="text-amber-200">(модуль в разработке, релиз 2027&nbsp;г.)</span></li>
+            <li>Всепогодный радар <span class="term" tabindex="0" data-tip="Sentinel-1: радарный спутник. Он видит поле даже сквозь облака, когда обычный снимок бесполезен.">Sentinel-1</span> <span class="text-amber-200">(модуль в разработке, релиз 2027&nbsp;г.)</span></li>
+            <li>Автоматическая проверка и сообщения в Telegram <span class="text-amber-200">(модуль в разработке, релиз 2027&nbsp;г.)</span></li>
           </ul>
           <a href="#blind-test" class="btn-ghost mt-6 inline-flex justify-center rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-white">Обсудить Премиум</a>
         </article>
 
         <article class="card-hover reveal flex flex-col rounded-2xl border border-white/8 bg-card p-6">
-          <p class="text-sm font-medium text-slate-400">Enterprise / API</p>
+          <p class="text-sm font-medium text-slate-400">Крупный клиент / подключение к системам</p>
           <h3 class="mt-1 text-lg font-semibold text-white">Годовой контракт</h3>
           <p class="mt-5 font-mono text-3xl font-semibold text-white">от 850&nbsp;000&nbsp;₽</p>
           <p class="mt-1 text-sm text-slate-400">/ год</p>
           <p class="mt-4 text-sm font-medium text-emerald-300">от 600&nbsp;000&nbsp;га</p>
           <p class="mt-1 text-sm text-slate-300">Бонус: неограниченное количество контрагентов (ИНН)</p>
           <ul class="mt-5 flex-1 space-y-2 text-sm text-slate-300">
-            <li>Прямая интеграция REST API</li>
-            <li>1С / CRM / банковский конвейер</li>
-            <li>Кастомные модели риска</li>
+            <li>Прямое подключение к вашей программе</li>
+            <li>1С / учёт клиентов / банковский конвейер</li>
+            <li>Свои правила оценки риска</li>
           </ul>
           <a href="#blind-test" class="btn-ghost mt-6 inline-flex justify-center rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-white">Запросить КП</a>
         </article>
@@ -605,7 +640,7 @@
             <p class="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Пилот без обязательств</p>
             <h2 class="mt-3 text-3xl font-bold tracking-tight text-white">Бесплатный слепой тест на текущем прототипе</h2>
             <p class="mt-4 leading-relaxed text-slate-300">
-              Пришлите кадастровые номера или GeoJSON 10 обезличенных полей ваших прошлых заёмщиков (без ИНН и названий) — за 1 рабочий день мы прогоним их через рабочий прототип MVP v2 и покажем, какие риски система выявила бы до сделки.
+              Пришлите кадастровые номера или файл с контурами 10 обезличенных полей ваших прошлых заёмщиков (без ИНН и названий) — за 1 рабочий день мы проверим их рабочим прототипом и покажем, какие риски система увидела бы до сделки.
             </p>
             <div class="mt-8 space-y-3 text-sm">
               <a href="https://t.me/rleonid8585" class="flex items-center gap-3 rounded-xl border border-white/8 bg-ink/50 px-4 py-3 text-slate-200 transition hover:border-accent/30 hover:text-white" target="_blank" rel="noopener noreferrer">
@@ -679,7 +714,7 @@
           <a href="mailto:info@cropverify.ru" class="mt-2 inline-block text-sm text-emerald-300 hover:text-emerald-200">info@cropverify.ru</a>
         </div>
         <p class="max-w-2xl rounded-2xl border border-white/8 bg-card px-4 py-4 text-sm leading-relaxed text-slate-300">
-          Проект реализуется при участии команды РГАУ-МСХА им. К.А. Тимирязева и поддержке Фонда содействия инновациям (программа «Студенческий стартап»).
+          Проект реализуется при участии команды РГАУ-МСХА им. К.А. Тимирязева.
         </p>
       </div>
     </div>
@@ -688,7 +723,7 @@
   <div id="report-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
     <div class="max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-card shadow-glow">
       <div class="flex items-center justify-between border-b border-white/5 px-4 py-3">
-        <h2 id="report-modal-title" class="text-sm font-semibold text-white">Пример отчёта CropVerify · MVP v2</h2>
+        <h2 id="report-modal-title" class="text-sm font-semibold text-white">Пример отчёта CropVerify · рабочий прототип</h2>
         <button type="button" id="close-report" class="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/5 hover:text-white" aria-label="Закрыть">✕</button>
       </div>
       <img id="modal-fallback" src="landing.png" alt="Пример отчёта CropVerify" class="demo-video hidden max-h-[78vh] object-contain" />
@@ -838,8 +873,8 @@
       }
     });
 
-    const BENCH = {"baseline": {"check_date": "2025-10-01", "n": 800, "accuracy": 72.8, "roc_auc": 0.506, "pr_auc": 0.41, "roc_auc_risk": 0.441, "pr_auc_risk": 0.248, "valid_fields": 86.8, "fallow": 30.5, "precision_fallow": 43.6, "recall_fallow": 30.5, "family": 72.8, "confusion": {"tp": 61, "tn": 521, "fp": 79, "fn": 139}, "status": {"active_crop": {"GREEN": 297, "YELLOW": 148, "RED": 155}, "fallow_land": {"GREEN": 115, "YELLOW": 15, "RED": 70}}, "regions": [{"region": "Белгородская область", "n": 120, "accuracy_pct": 85.0, "active_ok_pct": 85.0, "fallow_ok_pct": null}, {"region": "Волгоградская область", "n": 31, "accuracy_pct": 61.3, "active_ok_pct": 63.3, "fallow_ok_pct": 0.0}, {"region": "Воронежская область", "n": 118, "accuracy_pct": 92.4, "active_ok_pct": 94.8, "fallow_ok_pct": 0.0}, {"region": "Краснодарский край", "n": 108, "accuracy_pct": 90.7, "active_ok_pct": 91.4, "fallow_ok_pct": 66.7}, {"region": "Курская область", "n": 32, "accuracy_pct": 93.8, "active_ok_pct": 93.8, "fallow_ok_pct": null}, {"region": "Липецкая область", "n": 44, "accuracy_pct": 86.4, "active_ok_pct": 86.4, "fallow_ok_pct": null}, {"region": "Ростовская область", "n": 34, "accuracy_pct": 58.8, "active_ok_pct": 58.8, "fallow_ok_pct": null}, {"region": "Тамбовская область", "n": 121, "accuracy_pct": 88.4, "active_ok_pct": 89.2, "fallow_ok_pct": 0.0}, {"region": "Тверская область", "n": 192, "accuracy_pct": 30.7, "active_ok_pct": null, "fallow_ok_pct": 30.7}], "roc": [[0.0, 0.0], [0.0, 0.07], [0.012, 0.08], [0.013, 0.145], [0.03, 0.225], [0.065, 0.225], [0.068, 0.28], [0.087, 0.28], [0.097, 0.29], [0.107, 0.305], [0.12, 0.305], [0.132, 0.305], [0.142, 0.305], [0.147, 0.305], [0.148, 0.315], [0.162, 0.315], [0.167, 0.325], [0.17, 0.335], [0.208, 0.355], [0.223, 0.385], [0.242, 0.385], [0.482, 0.455], [0.708, 0.53], [1.0, 1.0]], "pr": [[0.025, 1.0], [0.075, 0.938], [0.145, 0.784], [0.225, 0.714], [0.24, 0.552], [0.28, 0.577], [0.28, 0.496], [0.305, 0.508], [0.305, 0.484], [0.305, 0.436], [0.305, 0.418], [0.31, 0.413], [0.315, 0.412], [0.315, 0.389], [0.335, 0.396], [0.34, 0.364], [0.385, 0.365], [0.385, 0.347], [0.455, 0.218], [1.0, 0.25]], "p50": 10.42, "p95": 18.55}, "any": {"check_date": "2025-10-01", "n": 800, "accuracy": 96.0, "roc_auc": 0.984, "pr_auc": 0.959, "roc_auc_risk": 0.786, "pr_auc_risk": 0.447, "valid_fields": 96.0, "fallow": 96.0, "precision_fallow": 88.9, "recall_fallow": 96.0, "family": 96.0, "confusion": {"tp": 192, "tn": 576, "fp": 24, "fn": 8}, "status": {"active_crop": {"GREEN": 366, "YELLOW": 67, "RED": 167}, "fallow_land": {"GREEN": 2, "YELLOW": 2, "RED": 196}}, "regions": [{"region": "Белгородская область", "n": 120, "accuracy_pct": 95.8, "active_ok_pct": 95.8, "fallow_ok_pct": null}, {"region": "Волгоградская область", "n": 31, "accuracy_pct": 96.8, "active_ok_pct": 100.0, "fallow_ok_pct": 0.0}, {"region": "Воронежская область", "n": 118, "accuracy_pct": 95.8, "active_ok_pct": 98.3, "fallow_ok_pct": 0.0}, {"region": "Краснодарский край", "n": 108, "accuracy_pct": 99.1, "active_ok_pct": 100.0, "fallow_ok_pct": 66.7}, {"region": "Курская область", "n": 32, "accuracy_pct": 90.6, "active_ok_pct": 90.6, "fallow_ok_pct": null}, {"region": "Липецкая область", "n": 44, "accuracy_pct": 81.8, "active_ok_pct": 81.8, "fallow_ok_pct": null}, {"region": "Ростовская область", "n": 34, "accuracy_pct": 100.0, "active_ok_pct": 100.0, "fallow_ok_pct": null}, {"region": "Тамбовская область", "n": 121, "accuracy_pct": 94.2, "active_ok_pct": 95.0, "fallow_ok_pct": 0.0}, {"region": "Тверская область", "n": 192, "accuracy_pct": 99.0, "active_ok_pct": null, "fallow_ok_pct": 99.0}], "roc": [[0.0, 0.0], [0.0, 0.295], [0.002, 0.295], [0.002, 0.33], [0.003, 0.37], [0.005, 0.425], [0.013, 0.95], [0.018, 0.95], [0.018, 0.96], [0.022, 0.96], [0.04, 0.96], [0.043, 0.965], [0.045, 0.965], [0.053, 0.965], [0.085, 0.97], [0.105, 0.97], [0.112, 0.975], [0.13, 0.975], [0.142, 0.975], [0.197, 0.98], [0.203, 0.98], [0.308, 0.99], [0.437, 0.995], [1.0, 1.0]], "pr": [[0.125, 1.0], [0.295, 0.983], [0.33, 0.985], [0.375, 0.962], [0.425, 0.966], [0.95, 0.96], [0.955, 0.946], [0.96, 0.937], [0.96, 0.889], [0.965, 0.881], [0.965, 0.877], [0.965, 0.858], [0.97, 0.792], [0.97, 0.746], [0.975, 0.714], [0.975, 0.696], [0.975, 0.687], [0.98, 0.616], [0.99, 0.517], [1.0, 0.25]], "p50": 10.13, "p95": 18.75}, "declared": {"check_date": "2025-10-01", "n": 800, "accuracy": 74.1, "roc_auc": 0.791, "pr_auc": 0.452, "roc_auc_risk": 0.696, "pr_auc_risk": 0.355, "valid_fields": 66.2, "fallow": 98.0, "precision_fallow": 49.1, "recall_fallow": 98.0, "family": 48.6, "confusion": {"tp": 196, "tn": 397, "fp": 203, "fn": 4}, "status": {"active_crop": {"GREEN": 207, "YELLOW": 48, "RED": 345}, "fallow_land": {"GREEN": 2, "YELLOW": 5, "RED": 193}}, "regions": [{"region": "Белгородская область", "n": 120, "accuracy_pct": 77.5, "active_ok_pct": 77.5, "fallow_ok_pct": null}, {"region": "Волгоградская область", "n": 31, "accuracy_pct": 58.1, "active_ok_pct": 56.7, "fallow_ok_pct": 100.0}, {"region": "Воронежская область", "n": 118, "accuracy_pct": 83.9, "active_ok_pct": 84.3, "fallow_ok_pct": 66.7}, {"region": "Краснодарский край", "n": 108, "accuracy_pct": 38.0, "active_ok_pct": 37.1, "fallow_ok_pct": 66.7}, {"region": "Курская область", "n": 32, "accuracy_pct": 81.2, "active_ok_pct": 81.2, "fallow_ok_pct": null}, {"region": "Липецкая область", "n": 44, "accuracy_pct": 70.5, "active_ok_pct": 70.5, "fallow_ok_pct": null}, {"region": "Ростовская область", "n": 34, "accuracy_pct": 17.6, "active_ok_pct": 17.6, "fallow_ok_pct": null}, {"region": "Тамбовская область", "n": 121, "accuracy_pct": 73.6, "active_ok_pct": 73.3, "fallow_ok_pct": 100.0}, {"region": "Тверская область", "n": 192, "accuracy_pct": 99.0, "active_ok_pct": null, "fallow_ok_pct": 99.0}], "roc": [[0.0, 0.0], [0.237, 0.35], [0.247, 0.96], [0.322, 0.965], [0.33, 0.965], [0.338, 0.98], [0.453, 0.98], [0.583, 0.98], [0.625, 0.98], [0.628, 0.98], [0.652, 0.985], [0.652, 0.99], [0.657, 0.99], [0.658, 0.99], [0.66, 0.99], [0.663, 0.99], [0.667, 0.99], [0.68, 0.99], [0.708, 0.995], [0.755, 0.995], [0.85, 1.0], [0.932, 1.0], [1.0, 1.0], [1.0, 1.0]], "pr": [[0.35, 0.33], [0.96, 0.565], [0.965, 0.5], [0.965, 0.494], [0.98, 0.419], [0.98, 0.359], [0.98, 0.343], [0.98, 0.342], [0.985, 0.335], [0.99, 0.336], [0.99, 0.334], [0.99, 0.334], [0.99, 0.333], [0.99, 0.332], [0.99, 0.331], [0.99, 0.327], [0.995, 0.305], [1.0, 0.282], [1.0, 0.264], [1.0, 0.25]], "p50": 9.41, "p95": 17.38, "substitution": {"n": 150, "precision": 25.5, "recall": 58.7, "tp": 88, "fp": 257, "fn": 62}}, "latency": {"n": 50, "p50": 4.26, "p95": 9.89}};
-    const modeLabels = { any: "Любая культура", declared: "Заявленная культура", baseline: "База до правок" };
+    const BENCH = {"baseline":{"check_date":"2025-10-01","n":800,"accuracy":72.8,"roc_auc":0.506,"pr_auc":0.41,"roc_auc_risk":0.441,"pr_auc_risk":0.248,"valid_fields":86.8,"fallow":30.5,"precision_fallow":43.6,"recall_fallow":30.5,"family":72.8,"confusion":{"tp":61,"tn":521,"fp":79,"fn":139},"status":{"active_crop":{"GREEN":297,"YELLOW":148,"RED":155},"fallow_land":{"GREEN":115,"YELLOW":15,"RED":70}},"regions":[{"region":"Белгородская область","n":120,"accuracy_pct":85.0,"active_ok_pct":85.0,"fallow_ok_pct":null},{"region":"Волгоградская область","n":31,"accuracy_pct":61.3,"active_ok_pct":63.3,"fallow_ok_pct":0.0},{"region":"Воронежская область","n":118,"accuracy_pct":92.4,"active_ok_pct":94.8,"fallow_ok_pct":0.0},{"region":"Краснодарский край","n":108,"accuracy_pct":90.7,"active_ok_pct":91.4,"fallow_ok_pct":66.7},{"region":"Курская область","n":32,"accuracy_pct":93.8,"active_ok_pct":93.8,"fallow_ok_pct":null},{"region":"Липецкая область","n":44,"accuracy_pct":86.4,"active_ok_pct":86.4,"fallow_ok_pct":null},{"region":"Ростовская область","n":34,"accuracy_pct":58.8,"active_ok_pct":58.8,"fallow_ok_pct":null},{"region":"Тамбовская область","n":121,"accuracy_pct":88.4,"active_ok_pct":89.2,"fallow_ok_pct":0.0},{"region":"Тверская область","n":192,"accuracy_pct":30.7,"active_ok_pct":null,"fallow_ok_pct":30.7}],"roc":[[0.0,0.0],[0.0,0.07],[0.012,0.08],[0.013,0.145],[0.03,0.225],[0.065,0.225],[0.068,0.28],[0.087,0.28],[0.097,0.29],[0.107,0.305],[0.12,0.305],[0.132,0.305],[0.142,0.305],[0.147,0.305],[0.148,0.315],[0.162,0.315],[0.167,0.325],[0.17,0.335],[0.208,0.355],[0.223,0.385],[0.242,0.385],[0.482,0.455],[0.708,0.53],[1.0,1.0]],"pr":[[0.025,1.0],[0.075,0.938],[0.145,0.784],[0.225,0.714],[0.24,0.552],[0.28,0.577],[0.28,0.496],[0.305,0.508],[0.305,0.484],[0.305,0.436],[0.305,0.418],[0.31,0.413],[0.315,0.412],[0.315,0.389],[0.335,0.396],[0.34,0.364],[0.385,0.365],[0.385,0.347],[0.455,0.218],[1.0,0.25]],"p50":10.42,"p95":18.55},"any":{"check_date":"2025-10-01","n":800,"accuracy":96.0,"roc_auc":0.984,"pr_auc":0.959,"roc_auc_risk":0.786,"pr_auc_risk":0.447,"valid_fields":96.0,"fallow":96.0,"precision_fallow":88.9,"recall_fallow":96.0,"family":96.0,"confusion":{"tp":192,"tn":576,"fp":24,"fn":8},"status":{"active_crop":{"GREEN":366,"YELLOW":67,"RED":167},"fallow_land":{"GREEN":2,"YELLOW":2,"RED":196}},"regions":[{"region":"Белгородская область","n":120,"accuracy_pct":95.8,"active_ok_pct":95.8,"fallow_ok_pct":null},{"region":"Волгоградская область","n":31,"accuracy_pct":96.8,"active_ok_pct":100.0,"fallow_ok_pct":0.0},{"region":"Воронежская область","n":118,"accuracy_pct":95.8,"active_ok_pct":98.3,"fallow_ok_pct":0.0},{"region":"Краснодарский край","n":108,"accuracy_pct":99.1,"active_ok_pct":100.0,"fallow_ok_pct":66.7},{"region":"Курская область","n":32,"accuracy_pct":90.6,"active_ok_pct":90.6,"fallow_ok_pct":null},{"region":"Липецкая область","n":44,"accuracy_pct":81.8,"active_ok_pct":81.8,"fallow_ok_pct":null},{"region":"Ростовская область","n":34,"accuracy_pct":100.0,"active_ok_pct":100.0,"fallow_ok_pct":null},{"region":"Тамбовская область","n":121,"accuracy_pct":94.2,"active_ok_pct":95.0,"fallow_ok_pct":0.0},{"region":"Тверская область","n":192,"accuracy_pct":99.0,"active_ok_pct":null,"fallow_ok_pct":99.0}],"roc":[[0.0,0.0],[0.0,0.295],[0.002,0.295],[0.002,0.33],[0.003,0.37],[0.005,0.425],[0.013,0.95],[0.018,0.95],[0.018,0.96],[0.022,0.96],[0.04,0.96],[0.043,0.965],[0.045,0.965],[0.053,0.965],[0.085,0.97],[0.105,0.97],[0.112,0.975],[0.13,0.975],[0.142,0.975],[0.197,0.98],[0.203,0.98],[0.308,0.99],[0.437,0.995],[1.0,1.0]],"pr":[[0.125,1.0],[0.295,0.983],[0.33,0.985],[0.375,0.962],[0.425,0.966],[0.95,0.96],[0.955,0.946],[0.96,0.937],[0.96,0.889],[0.965,0.881],[0.965,0.877],[0.965,0.858],[0.97,0.792],[0.97,0.746],[0.975,0.714],[0.975,0.696],[0.975,0.687],[0.98,0.616],[0.99,0.517],[1.0,0.25]],"p50":10.13,"p95":18.75},"declared":{"task":"substitution","check_date":"2021-07-15","n":250,"accuracy":88.8,"roc_auc":0.957,"pr_auc":0.833,"roc_auc_risk":0.957,"pr_auc_risk":0.833,"valid_fields":86.2,"fallow":96.8,"precision_fallow":69.8,"recall_fallow":96.8,"family":88.8,"confusion":{"tp":60,"tn":162,"fp":26,"fn":2},"status":{"active_crop":{"GREEN":148,"YELLOW":17,"RED":23},"fallow_land":{"GREEN":2,"YELLOW":0,"RED":60}},"regions":[{"region":"Озимые","n":110,"accuracy_pct":80.0,"active_ok_pct":77.8,"fallow_ok_pct":90.0},{"region":"Ранние яровые","n":40,"accuracy_pct":100.0,"active_ok_pct":100.0,"fallow_ok_pct":100.0},{"region":"Пропашные","n":100,"accuracy_pct":94.0,"active_ok_pct":91.4,"fallow_ok_pct":100.0}],"roc":[[0.0,0.0],[0.027,0.806],[0.032,0.806],[0.122,0.968],[0.138,0.968],[0.144,0.968],[0.213,0.968],[0.218,0.968],[0.223,0.968],[0.261,0.968],[0.287,0.968],[0.314,0.968],[0.404,0.968],[0.516,0.984],[1.0,1.0],[1.0,1.0]],"pr":[[0.806,0.909],[0.806,0.893],[0.968,0.723],[0.968,0.698],[0.968,0.69],[0.968,0.6],[0.968,0.594],[0.968,0.588],[0.968,0.55],[0.968,0.526],[0.968,0.504],[0.968,0.441],[0.984,0.386],[1.0,0.248]],"p50":3.95,"p95":9.55,"substitution":{"n":62,"precision":69.8,"recall":96.8,"tp":60,"fp":26,"fn":2}},"latency":{"n":50,"p50":4.26,"p95":9.89}};
+    const modeLabels = { any: "Любая культура", declared: "Заявленная культура", baseline: "Как было до правок" };
     let activeMode = "any";
     let rocHoverPoints = [];
     let prHoverPoints = [];
@@ -892,44 +927,58 @@
       document.querySelectorAll(".bench-mode").forEach((button) => {
         button.classList.toggle("is-active", button.dataset.mode === activeMode);
       });
+      const substitutionMode = data.task === "substitution";
       const note = document.getElementById("bench-mode-note");
-      if (note) note.textContent = `01.10.2025 · ${data.n} полей · ${modeLabels[activeMode]}`;
+      if (note) {
+        const dateLabel = data.check_date === "2021-07-15" ? "15.07.2021" : "01.10.2025";
+        note.textContent = `${dateLabel} · ${data.n} полей · ${modeLabels[activeMode]}`;
+      }
       const rocNote = document.getElementById("bench-roc-note");
       if (rocNote) {
         if (activeMode === "any") {
-          rocNote.textContent = `ROC-AUC по risk score равен ${fmtNum(data.roc_auc_risk)}: 143 действующих поля получили RED из-за слабого пика или стресса, но не были названы пустырём. Поэтому ранжирование идёт по шансу вердикта «Посев не подтверждён / пустырь». Mann-Whitney AUC ${fmtNum(data.roc_auc)} согласуется с accuracy ${fmtPct(data.accuracy)}. Расчёт по risk score оставлен как диагностический.`;
+          rocNote.textContent = `Если смотреть только общий балл риска, качество ${fmtNum(data.roc_auc_risk)}: часть живых полей получила красный сигнал из-за слабого роста или засухи, но система не назвала их пустырём. Поэтому для этой проверки важнее шанс ответа «посев не подтверждён / пустырь». Отделение риска ${fmtNum(data.roc_auc)} согласуется с долей верных ответов ${fmtPct(data.accuracy)}. Расчёт по общему баллу оставлен как справка.`;
         } else if (activeMode === "declared") {
-          rocNote.textContent = `В заявленном режиме список likely_crops пустой, поэтому скор решения — гибрид вердикта «пустырь» и risk score. ROC-AUC ${fmtNum(data.roc_auc)} рядом с accuracy ${fmtPct(data.accuracy)}; по чистому risk score AUC ${fmtNum(data.roc_auc_risk)}.`;
+          rocNote.textContent = `Когда культура указана в заявке, система сверяет её с календарём роста поля. Отделение риска ${fmtNum(data.roc_auc)} рядом с долей верных ответов ${fmtPct(data.accuracy)}. Подмену поймали в ${fmtPct(data.substitution?.recall)} случаев, ложных тревог по честным полям ${fmtPct(100 - (data.valid_fields || 0))}.`;
         } else {
-          rocNote.textContent = `До правок ядра ROC-AUC по скору решения ${fmtNum(data.roc_auc)}, по risk score ${fmtNum(data.roc_auc_risk)}. Accuracy ${fmtPct(data.accuracy)}, обнаружение пустырей ${fmtPct(data.fallow)}.`;
+          rocNote.textContent = `До правок ядра отделение риска ${fmtNum(data.roc_auc)}, по общему баллу риска ${fmtNum(data.roc_auc_risk)}. Доля верных ответов ${fmtPct(data.accuracy)}, пустыри найдены в ${fmtPct(data.fallow)} случаев.`;
         }
       }
       const declaredNote = document.getElementById("bench-declared-note");
       if (declaredNote) declaredNote.classList.toggle("hidden", activeMode !== "declared");
+      const regionTitle = document.getElementById("region-title");
+      if (regionTitle) regionTitle.textContent = substitutionMode ? "Доля верных ответов по семействам культур" : "Доля верных ответов по регионам";
       const regionDetail = document.getElementById("region-detail");
-      if (regionDetail) regionDetail.textContent = "Нажмите регион, чтобы увидеть пашню и пустыри отдельно";
+      if (regionDetail) regionDetail.textContent = substitutionMode ? "Нажмите семейство, чтобы увидеть честные поля и подмены отдельно" : "Нажмите регион, чтобы увидеть пашню и пустыри отдельно";
       const rocHover = document.getElementById("roc-hover");
       const prHover = document.getElementById("pr-hover");
       if (rocHover) rocHover.textContent = "Наведите курсор на кривую";
       if (prHover) prHover.textContent = "Наведите курсор на кривую";
       const kpis = document.getElementById("bench-kpis");
       if (kpis) {
-        const latency = BENCH.latency || {};
-        const cards = [
-          ["Accuracy", fmtPct(data.accuracy)],
-          ["ROC-AUC", fmtNum(data.roc_auc)],
-          ["PR-AUC", fmtNum(data.pr_auc)],
-          ["Валидные поля", fmtPct(data.valid_fields)],
-          ["Пустыри", fmtPct(data.fallow)],
-          ["P/R пустырей", `${fmtPct(data.precision_fallow)} / ${fmtPct(data.recall_fallow)}`],
+        const latency = substitutionMode
+          ? { p50: data.p50, p95: data.p95 }
+          : (BENCH.latency || {});
+        const rankTip = "Число от 0,5 до 1. Чем ближе к 1, тем лучше система ставит рискованные поля выше спокойных.";
+        const alarmTip = "Число от 0 до 1. Чем ближе к 1, тем чаще тревога оказывается правдой и тем меньше реальных проблем система пропускает.";
+        const cards = substitutionMode ? [
+          ["Верные ответы", fmtPct(data.accuracy), ""],
+          ["Отделение риска", fmtNum(data.roc_auc), rankTip],
+          ["Верность тревог", fmtNum(data.pr_auc), alarmTip],
+          ["Честные поля без тревоги", fmtPct(data.valid_fields), ""],
+          ["Найденные подмены", fmtPct(data.fallow), ""],
+          ["Верность / доля найденных подмен", `${fmtPct(data.precision_fallow)} / ${fmtPct(data.recall_fallow)}`, ""],
+        ] : [
+          ["Верные ответы", fmtPct(data.accuracy), ""],
+          ["Отделение риска", fmtNum(data.roc_auc), rankTip],
+          ["Верность тревог", fmtNum(data.pr_auc), alarmTip],
+          ["Поля с ответом", fmtPct(data.valid_fields), ""],
+          ["Найденные пустыри", fmtPct(data.fallow), ""],
+          ["Верность / доля найденных пустырей", `${fmtPct(data.precision_fallow)} / ${fmtPct(data.recall_fallow)}`, ""],
         ];
-        if (activeMode === "declared" && data.substitution) {
-          cards.push(["P/R подмены", `${fmtPct(data.substitution.precision)} / ${fmtPct(data.substitution.recall)}`]);
-        }
-        cards.push(["Latency 1 поток p50/p95", latency.p50 == null ? "—" : `${fmtNum(latency.p50, 2)} / ${fmtNum(latency.p95, 2)} с`]);
-        kpis.innerHTML = cards.map(([label, value]) => `
+        cards.push(["Время ответа: обычно / почти всегда", latency.p50 == null ? "—" : `${fmtNum(latency.p50, 2)} / ${fmtNum(latency.p95, 2)} с`, ""]);
+        kpis.innerHTML = cards.map(([label, value, tip]) => `
           <div class="rounded-xl border border-white/5 bg-ink/50 px-3 py-2.5">
-            <p class="text-[10px] uppercase tracking-wide text-slate-400">${label}</p>
+            <p class="text-[10px] uppercase tracking-wide text-slate-400">${tip ? `<span class="term" tabindex="0" data-tip="${tip}">${label}</span>` : label}</p>
             <p class="mt-1 font-mono text-lg font-semibold text-white">${value}</p>
           </div>
         `).join("");
@@ -937,11 +986,16 @@
       const confusion = document.getElementById("bench-confusion");
       if (confusion) {
         const c = data.confusion;
-        confusion.innerHTML = `
-          <div class="rounded-lg bg-emerald-500/15 px-2 py-2 text-emerald-200">TN ${c.tn}<br /><span class="text-[10px] text-slate-400">пашня → пашня</span></div>
-          <div class="rounded-lg bg-rose-500/15 px-2 py-2 text-rose-200">FP ${c.fp}<br /><span class="text-[10px] text-slate-400">пашня → пустырь</span></div>
-          <div class="rounded-lg bg-rose-500/15 px-2 py-2 text-rose-200">FN ${c.fn}<br /><span class="text-[10px] text-slate-400">пустырь → пашня</span></div>
-          <div class="rounded-lg bg-emerald-500/15 px-2 py-2 text-emerald-200">TP ${c.tp}<br /><span class="text-[10px] text-slate-400">пустырь → пустырь</span></div>
+        confusion.innerHTML = substitutionMode ? `
+          <div class="rounded-lg bg-emerald-500/15 px-2 py-2 text-emerald-200">${c.tn}<br /><span class="text-[10px] text-slate-400">честное поле верно пропущено</span></div>
+          <div class="rounded-lg bg-rose-500/15 px-2 py-2 text-rose-200">${c.fp}<br /><span class="text-[10px] text-slate-400">честное поле ошибочно назвали подменой</span></div>
+          <div class="rounded-lg bg-rose-500/15 px-2 py-2 text-rose-200">${c.fn}<br /><span class="text-[10px] text-slate-400">подмену пропустили</span></div>
+          <div class="rounded-lg bg-emerald-500/15 px-2 py-2 text-emerald-200">${c.tp}<br /><span class="text-[10px] text-slate-400">подмена верно найдена</span></div>
+        ` : `
+          <div class="rounded-lg bg-emerald-500/15 px-2 py-2 text-emerald-200">${c.tn}<br /><span class="text-[10px] text-slate-400">пашня верно названа пашней</span></div>
+          <div class="rounded-lg bg-rose-500/15 px-2 py-2 text-rose-200">${c.fp}<br /><span class="text-[10px] text-slate-400">пашню ошибочно назвали пустырём</span></div>
+          <div class="rounded-lg bg-rose-500/15 px-2 py-2 text-rose-200">${c.fn}<br /><span class="text-[10px] text-slate-400">пустырь пропустили</span></div>
+          <div class="rounded-lg bg-emerald-500/15 px-2 py-2 text-emerald-200">${c.tp}<br /><span class="text-[10px] text-slate-400">пустырь верно найден</span></div>
         `;
       }
       const status = document.getElementById("bench-status");
@@ -958,24 +1012,24 @@
           </div>`;
         status.innerHTML = `
           <div>
-            <div class="mb-1 flex justify-between text-slate-400"><span>Пашня GREEN / YELLOW / RED</span><span class="font-mono">${active.GREEN} / ${active.YELLOW} / ${active.RED}</span></div>
+            <div class="mb-1 flex justify-between text-slate-400"><span>${substitutionMode ? "Честные поля" : "Пашня"}: зелёный / жёлтый / красный</span><span class="font-mono">${active.GREEN} / ${active.YELLOW} / ${active.RED}</span></div>
             ${bar(active, activeN)}
           </div>
           <div>
-            <div class="mb-1 flex justify-between text-slate-400"><span>Пустырь GREEN / YELLOW / RED</span><span class="font-mono">${fallow.GREEN} / ${fallow.YELLOW} / ${fallow.RED}</span></div>
+            <div class="mb-1 flex justify-between text-slate-400"><span>${substitutionMode ? "Поля с подменой" : "Пустырь"}: зелёный / жёлтый / красный</span><span class="font-mono">${fallow.GREEN} / ${fallow.YELLOW} / ${fallow.RED}</span></div>
             ${bar(fallow, fallowN)}
           </div>
-          <p class="pt-1 text-slate-500">ROC-AUC по risk score: ${fmtNum(data.roc_auc_risk)}. Семейство культуры: ${fmtPct(data.family)}. Пакетный p50: ${fmtNum(data.p50, 2)} с.</p>
+          <p class="pt-1 text-slate-500">Качество по общему баллу риска: ${fmtNum(data.roc_auc_risk)}. ${substitutionMode ? "Семейство и подмена разобраны" : "Семейство культуры угадано"} в ${fmtPct(data.family)} случаев. Обычное время пакета: ${fmtNum(data.p50, 2)} с.</p>
         `;
       }
       const rocLabel = document.getElementById("roc-auc-label");
       const prLabel = document.getElementById("pr-auc-label");
-      if (rocLabel) rocLabel.textContent = `AUC ${fmtNum(data.roc_auc)}`;
-      if (prLabel) prLabel.textContent = `AUC ${fmtNum(data.pr_auc)}`;
+      if (rocLabel) rocLabel.textContent = `качество ${fmtNum(data.roc_auc)}`;
+      if (prLabel) prLabel.textContent = `качество ${fmtNum(data.pr_auc)}`;
       rocHoverPoints = data.roc;
       prHoverPoints = data.pr;
-      drawCurve(document.getElementById("roc-chart"), data.roc, "#fbbf24", true, "FPR", "TPR");
-      drawCurve(document.getElementById("pr-chart"), data.pr, "#34d399", false, "Recall", "Precision");
+      drawCurve(document.getElementById("roc-chart"), data.roc, "#fbbf24", true, "ложные тревоги", "найденные проблемы");
+      drawCurve(document.getElementById("pr-chart"), data.pr, "#34d399", false, "полнота", "точность");
       const regionRoot = document.getElementById("region-bars");
       if (regionRoot) {
         regionRoot.innerHTML = data.regions.map((row) => `
@@ -999,21 +1053,26 @@
       const button = event.target.closest("[data-region]");
       const detail = document.getElementById("region-detail");
       if (!button || !detail) return;
-      const fallow = button.dataset.fallow === "null" ? "нет пустырей в выборке" : `пустыри ${Number(button.dataset.fallow).toFixed(1)}%`;
-      const active = button.dataset.active === "null" ? "нет пашен в выборке" : `пашня ${Number(button.dataset.active).toFixed(1)}%`;
-      detail.textContent = `${button.dataset.region}: n=${button.dataset.n}, ${active}, ${fallow}`;
+      const substitutionMode = BENCH[activeMode]?.task === "substitution";
+      const fallow = button.dataset.fallow === "null"
+        ? (substitutionMode ? "нет подмен в выборке" : "нет пустырей в выборке")
+        : `${substitutionMode ? "подмены найдены" : "пустыри"} ${Number(button.dataset.fallow).toFixed(1)}%`;
+      const active = button.dataset.active === "null"
+        ? (substitutionMode ? "нет честных полей в выборке" : "нет пашен в выборке")
+        : `${substitutionMode ? "честные поля без тревоги" : "пашня"} ${Number(button.dataset.active).toFixed(1)}%`;
+      detail.textContent = `${button.dataset.region}: ${button.dataset.n} полей, ${active}, ${fallow}`;
     });
     document.getElementById("roc-chart")?.addEventListener("mousemove", (event) => {
       const hover = document.getElementById("roc-hover");
       const point = nearestCurvePoint(event.currentTarget, event, rocHoverPoints);
       if (!hover) return;
-      hover.textContent = point ? `FPR ${Number(point[0]).toFixed(3)} · TPR ${Number(point[1]).toFixed(3)}` : "Наведите курсор на кривую";
+      hover.textContent = point ? `ложные тревоги ${Number(point[0]).toFixed(3)} · найденные проблемы ${Number(point[1]).toFixed(3)}` : "Наведите курсор на кривую";
     });
     document.getElementById("pr-chart")?.addEventListener("mousemove", (event) => {
       const hover = document.getElementById("pr-hover");
       const point = nearestCurvePoint(event.currentTarget, event, prHoverPoints);
       if (!hover) return;
-      hover.textContent = point ? `Recall ${Number(point[0]).toFixed(3)} · Precision ${Number(point[1]).toFixed(3)}` : "Наведите курсор на кривую";
+      hover.textContent = point ? `доля найденных проблем ${Number(point[0]).toFixed(3)} · доля верных тревог ${Number(point[1]).toFixed(3)}` : "Наведите курсор на кривую";
     });
     document.getElementById("roc-chart")?.addEventListener("mouseleave", () => {
       const hover = document.getElementById("roc-hover");
